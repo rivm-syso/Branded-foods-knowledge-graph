@@ -80,18 +80,7 @@ uv run pipeline/run_all.py                  # stages 2 and 3 from the LLM output
 uv run pipeline/4_release/release.py        # data/release/
 ```
 
-| Stage | Step | Reads | Writes |
-|---|---|---|---|
-| 0 extract | `sample.py`: products drawn at random among those with an ingredient declaration and all seven label nutrients | a LEDA export | product ids |
-| | `extract.py`: the LEDA columns the KG uses | the ids, the export | `data/source/leda.csv` |
-| | `parse.py`: **LLM**, each declaration a rooted tree of text spans, the output constrained to a JSON schema | `leda.csv` | `data/source/trees.jsonl` |
-| 1 interpret | `facets.py`: **LLM**, the tag and facets passes | `trees.jsonl` | `data/interpreted/faceted.jsonl` |
-| | `match.py`: additives, functions and allergens through our tables; names and facet values through local search and an **LLM** judge (`search.py`, index by `index_foodon.py`) | the faceted rows | `data/interpreted/matched.json` |
-| 2 curate | `curate.py`: the correction tables applied | `data/interpreted/`, `corrections/` | `data/curated/` |
-| 3 build | `build.py`: the graphs `declared`, `interpreted`, `extension`, `foodon-patch`, `shares` | `data/curated/`, `data/source/leda.csv`, `tables/`, NEVO's food names | `data/kg/` |
-| | `nevo.py`: the graph `nevo`, all of NEVO-online 2025/9.0 | `data/source/nevo/`, `tables/nevo/` | `data/kg/` |
-| | `lookups.py`: the graphs `additives`, `gs1`, `ontology`, `vocabulary`, `meta` | `data/kg/`, `tables/additives/`, the ontologies | `data/kg/` |
-| 4 release | `release.py`: one N-Quads file, with the vocabulary | `data/kg/` | `data/release/` |
+## The pipeline
 
 ### Stage 1: from trees to faceted, matched ingredients
 
