@@ -2,7 +2,7 @@
 - add author and citation info once abstract is finalized
 - internal review of code and resource
 - evaluation by hand 
-
+- w3id registration and zenodo record
 # BrandedFoodsKG
 
 A knowledge graph of the ingredient declarations and label nutrition of Dutch branded food products (LEDA), and the Dutch food composition table NEVO.
