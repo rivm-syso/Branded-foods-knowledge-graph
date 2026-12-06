@@ -1,0 +1,29 @@
+kind,key,gs1
+allergen,FOODON_03510214,AllergenTypeCode-AW
+allergen,FOODON_03510215,AllergenTypeCode-AC
+allergen,FOODON_03510216,AllergenTypeCode-AE
+allergen,FOODON_03510217,AllergenTypeCode-AF
+allergen,FOODON_03510218,AllergenTypeCode-AP
+allergen,FOODON_03510219,AllergenTypeCode-AY
+allergen,FOODON_03510220,AllergenTypeCode-AM
+allergen,FOODON_03510221,AllergenTypeCode-AN
+allergen,FOODON_03510222,AllergenTypeCode-BC
+allergen,FOODON_03510223,AllergenTypeCode-BM
+allergen,FOODON_03510224,AllergenTypeCode-AS
+allergen,FOODON_03510225,AllergenTypeCode-AU
+allergen,FOODON_03510228,AllergenTypeCode-NL
+allergen,FOODON_03510232,AllergenTypeCode-UM
+label,beter leven 1 ster,PackagingMarkedLabelAccreditationCode-BETER_LEVEN_1_STER
+label,beter leven 2 sterren,PackagingMarkedLabelAccreditationCode-BETER_LEVEN_2_STER
+label,beter leven 3 sterren,PackagingMarkedLabelAccreditationCode-BETER_LEVEN_3_STER
+label,rainforest alliance,PackagingMarkedLabelAccreditationCode-RAINFOREST_ALLIANCE
+label,fairtrade,PackagingMarkedLabelAccreditationCode-FAIR_TRADE_MARK
+label,utz,PackagingMarkedLabelAccreditationCode-UTZ_CERTIFIED
+label,msc,PackagingMarkedLabelAccreditationCode-MARINE_STEWARDSHIP_COUNCIL_LABEL
+label,asc,
+nutrient,ENERCC,energyPerNutrientBasis
+nutrient,FAT,fatPerNutrientBasis
+nutrient,FASAT,saturatedFatPerNutrientBasis
+nutrient,CHO,carbohydratesPerNutrientBasis
+nutrient,SUGAR,sugarsPerNutrientBasis
+nutrient,PROT,proteinPerNutrientBasis

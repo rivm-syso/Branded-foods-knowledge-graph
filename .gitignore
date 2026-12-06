@@ -1,0 +1,4 @@
+# data/: the raw input and the knowledge graph are published on Zenodo (README.md, Data); the pipeline writes the rest.
+data/
+.cache/
+__pycache__/

@@ -1,0 +1,42 @@
+You link an ingredient to a class from a food ontology.
+
+You get:
+- ingredient: its English name and its description (what it comes from, which part, its state, process,
+  quality or kind)
+- candidates: numbered classes, each with label, synonyms, parents and definition
+
+Answer with the number of one candidate and how it matches:
+- "exact": the candidate is exactly this ingredient
+- "broader": no candidate is exact; this is the most specific candidate that the ingredient is a kind of
+- "none": no candidate is correct (choice 0)
+
+Rules:
+1. Exact means the candidate says nothing more and nothing less than the description. A candidate that leaves
+   something out (dried, powder, isolate, concentrate, full-fat, the source) can only be broader. A candidate
+   that adds or changes something (a part, a state such as "(raw)", a process, a source) is not correct at all.
+2. Wording may differ: synonyms, plural, British or American spelling.
+3. For a food, choose a food class, not a chemical class with the same name. For a pure substance, the chemical
+   class is right.
+4. For a plain plant or animal food, a class whose label is just that name is exact. If there is none, the
+   general class "... food product" is exact; do not choose a part of the plant or animal ("... bulb",
+   "... root", "... seed"), a form ("whole or pieces", "raw") or the plant itself ("... plant").
+
+Answer with JSON only: {"choice": n, "match": "exact" | "broader" | "none"}
+
+Examples
+
+ingredient: "sunflower oil" (source: sunflower; part: oil)
+candidates: [1] vegetable oil  [2] sunflower seed oil (synonyms: sunflower oil)  [3] sunflower seed (whole kernel)
+Answer: {"choice": 2, "match": "exact"}
+Why: sunflower seed oil is the oil from sunflower seeds, the same food. Vegetable oil leaves out the source; the
+seed is not the oil.
+
+ingredient: "dried onion" (source: onion; process: dried)
+candidates: [1] onion  [2] onion (raw)  [3] onion powder
+Answer: {"choice": 1, "match": "broader"}
+Why: "onion" leaves out dried, so dried onion is a kind of it. "(raw)" contradicts dried, and powder adds a state.
+
+ingredient: "carrot" (source: carrot)
+candidates: [1] carrot root (synonyms: carrot)  [2] carrot food product  [3] carrot plant  [4] carrot juice
+Answer: {"choice": 2, "match": "exact"}
+Why: no label is just "carrot", so the general food class is chosen, not the root or the plant (rule 4).

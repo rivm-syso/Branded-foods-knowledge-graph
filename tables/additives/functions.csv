@@ -1,0 +1,36 @@
+id,name_en,name_nl,broader,sources
+sweetener,Sweetener,Zoetstof,,eu1333_I|eu1169_VIIC
+colour,Colour,Kleurstof,,eu1333_I|eu1169_VIIC
+preservative,Preservative,Conserveermiddel,,eu1333_I|eu1169_VIIC
+antioxidant,Antioxidant,Antioxidant,,eu1333_I|eu1169_VIIC
+carrier,Carrier,Draagstof,,eu1333_I
+acid,Acid,Voedingszuur,,eu1333_I|eu1169_VIIC
+acidity_regulator,Acidity regulator,Zuurteregelaar,,eu1333_I|eu1169_VIIC
+anti_caking_agent,Anti-caking agent,Antiklontermiddel,,eu1333_I|eu1169_VIIC
+anti_foaming_agent,Anti-foaming agent,Antischuimmiddel,,eu1333_I|eu1169_VIIC
+bulking_agent,Bulking agent,Vulstof,,eu1333_I|eu1169_VIIC
+emulsifier,Emulsifier,Emulgator,,eu1333_I|eu1169_VIIC
+emulsifying_salt,Emulsifying salts,Smeltzout,,eu1333_I|eu1169_VIIC
+firming_agent,Firming agent,Verstevigingsmiddel,,eu1333_I|eu1169_VIIC
+flavour_enhancer,Flavour enhancer,Smaakversterker,,eu1333_I|eu1169_VIIC
+foaming_agent,Foaming agent,Schuimmiddel,,eu1333_I|eu1169_VIIC
+gelling_agent,Gelling agent,Geleermiddel,,eu1333_I|eu1169_VIIC
+glazing_agent,Glazing agent,Glansmiddel,,eu1333_I|eu1169_VIIC
+humectant,Humectant,Bevochtigingsmiddel,,eu1333_I|eu1169_VIIC
+packaging_gas,Packaging gas,Verpakkingsgas,,eu1333_I
+propellant,Propellent gas,Drijfgas,,eu1333_I|eu1169_VIIC
+raising_agent,Raising agent,Rijsmiddel,,eu1333_I|eu1169_VIIC
+sequestrant,Sequestrant,Complexvormer,,eu1333_I|eu1169_VIIC
+stabiliser,Stabiliser,Stabilisator,,eu1333_I|eu1169_VIIC
+thickener,Thickener,Verdikkingsmiddel,,eu1333_I|eu1169_VIIC
+flour_treatment_agent,Flour treatment agent,Meelverbeteraar,,eu1333_I|eu1169_VIIC
+contrast_enhancer,Contrast enhancer,Contrastverhoger,,eu1333_I
+antibiotic,Antibiotic,,,wp
+bleaching_agent,Bleaching agent,,,wp
+seasoning,Seasoning,,,wp
+flavour_solvent,Flavour solvent,,carrier,wp
+resolving_agent,Resolving agent,,,wp
+foam_stabiliser,Foam stabiliser,,stabiliser,wp
+binding_agent,Binding agent,Bindmiddel,stabiliser,eu1333_I
+vitamin,Vitamin,Vitamine,,eu1925
+mineral,Mineral,Mineraal,,eu1925

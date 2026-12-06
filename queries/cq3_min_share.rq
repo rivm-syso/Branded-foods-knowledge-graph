@@ -1,0 +1,26 @@
+# CQ3. Which products contain at least N% of X (here 20% carrot: FoodOn "carrot food product" or below)? An occurrence
+# counts when its estimated share of the whole product is at least N%: the share computed from the declared % (QUID)
+# through the nesting, or, where the label leaves open whether a nested % is of the parent or of the product, the lower
+# bound of the share. Per occurrence: the label's words, the declared amount, the share (or its bounds) and how it was
+# computed.
+PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX FOODON: <http://purl.obolibrary.org/obo/FOODON_>
+PREFIX gs1:    <https://ref.gs1.org/voc/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?product ?name ?text ?declared (SAMPLE(?label) AS ?classLabel) ?share ?upperBound ?method
+WHERE {
+  ?class rdfs:subClassOf* FOODON:00001687 . ?occ a ?class .
+  ?occ bfkg:estimatedShareOfProduct ?s . ?s bfkg:method ?method .
+  { ?s bfkg:value ?share } UNION { ?s bfkg:lowerBound ?share }   # a share has one or the other
+  FILTER(?share >= 20)
+  ?product FOODON:00002420+ ?occ .                             # has ingredient, at any depth
+  FILTER EXISTS { ?product a gs1:FoodBeverageTobaccoProduct }   # not a NEVO recipe; as a pattern it is far slower
+  ?product gs1:productName ?name .
+  ?occ bfkg:declaredText ?text .
+  OPTIONAL { ?occ bfkg:declaredQuantity/bfkg:quantityText ?declared }
+  OPTIONAL { ?s bfkg:upperBound ?upperBound }
+  OPTIONAL { ?class rdfs:label ?label FILTER(lang(?label) IN ("en", "")) }
+}
+GROUP BY ?product ?name ?text ?declared ?share ?upperBound ?method
+ORDER BY DESC(?share)

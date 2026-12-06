@@ -1,0 +1,39 @@
+# CQ4 (substance). Which products contain substance S (here ChEBI lecithin, or a narrower ChEBI class), however the
+# label names it? An occurrence is typed either with a class under the substance's ChEBI class (a code that stands for
+# one substance, a name such as "citroenzuur", a minted class such as sunflower lecithin) or with an E-number class
+# (enumber:E322). The additive tables state, on each E-number class, the ChEBI classes of the substances it covers
+# (bfkg:coversSubstance); a sub-specification (E322(i)) is a subclass of its code and covers what the code covers.
+# A label that writes a family code (E500, sodium carbonates) leaves open which sub-specification is meant; such rows
+# are a third route, "possibly". Per route and class: the occurrences and the products they are in.
+PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX CHEBI:  <http://purl.obolibrary.org/obo/CHEBI_>
+PREFIX FOODON: <http://purl.obolibrary.org/obo/FOODON_>
+PREFIX gs1:    <https://ref.gs1.org/voc/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?route ?type (SAMPLE(?label) AS ?typeLabel) (COUNT(DISTINCT ?occ) AS ?occurrences)
+       (COUNT(DISTINCT ?product) AS ?products)
+WHERE {
+  ?s rdfs:subClassOf* CHEBI:61995 .                         # lecithin
+  {
+    ?occ a ?s . BIND(?s AS ?type)
+    ?product FOODON:00002420+ ?occ .                         # has ingredient, at any depth
+    BIND("ChEBI class" AS ?route)
+  } UNION {
+    ?code bfkg:coversSubstance ?s .                          # an E-number covering the substance
+    ?type rdfs:subClassOf* ?code . ?occ a ?type .
+    ?product FOODON:00002420+ ?occ .
+    BIND("E-number" AS ?route)
+  } UNION {
+    ?code bfkg:coversSubstance ?s .                          # a family code (E500) or group whose sub-specification
+    ?code rdfs:subClassOf+ ?type . ?occ a ?type .            # (E500(i)) covers it: the label leaves open which one
+    FILTER NOT EXISTS { ?type bfkg:coversSubstance ?any }
+    ?product FOODON:00002420+ ?occ .
+    BIND("E-number family, possibly" AS ?route)
+  }
+  FILTER EXISTS { ?product a gs1:FoodBeverageTobaccoProduct }   # not a NEVO recipe; as a pattern it is far slower
+  OPTIONAL { ?type skos:prefLabel|rdfs:label ?label FILTER(lang(?label) IN ("en", "")) }
+}
+GROUP BY ?route ?type
+ORDER BY DESC(?occurrences)

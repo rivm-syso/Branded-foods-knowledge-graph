@@ -1,0 +1,26 @@
+group_nl,group_en,breakdown_of
+Energie en macronutriënten,Energy and macronutrients,
+Eiwitten,Protein,
+Eiwit totaal,protein total,PROT
+Koolhydraten,Carbohydrates,
+Koolhydraten beschikbaar,Carbohydrates available,CHO
+Suikers,Sugars,SUGAR
+Vet en vetzuurclusters,Fat and fatty acid clusters,
+Vetzuurclusters,Fatty acid clusters,
+Verzadigde vetzuren,Saturated fatty acids,FASAT
+Enkelvoudig onverzadigde vetzuren,Monounsaturated fatty acids,FAMSCIS
+Meervoudig onverzadigde vetzuren cis,Polyunsaturated fatty acids,FAPU
+Vetzuren n-3 meerv onverz cis,fatty acids polyunsaturated total n-3,FAPUN3
+Vetzuren n-6 meerv onverz  cis,fatty acids polyunsaturated total n-6,FAPUN6
+Trans vetzuren (all trans),Trans fatty acids (all trans),FATRS
+Mineralen en spoorelementen,Minerals and trace elements,
+As,Ash,ASH
+IJzer totaal,iron total,FE
+Vitamine A,Vitamin A,
+Vitamines vetoplosbaar,Vitamins fat soluble,
+Vitamine D,Vitamin D,VITD
+Vitamine E,Vitamin E,VITE
+Vitamine K,Vitamin K,VITK
+Vitamines wateroplosbaar,Vitamins water soluble,
+Niacine equivalenten,Niacin total,NIAEQ
+Folaat equivalenten,folate total,FOL

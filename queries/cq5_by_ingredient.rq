@@ -1,0 +1,28 @@
+# CQ5 (by ingredient). How do the labels of products made of NEVO food F (here semi-skimmed milk, nevo:286) compare
+# with NEVO's values? A product counts when its only top-level ingredient, or one of at least 95%, has a FoodOn class
+# that F has and no other NEVO food has (cow milk (pasteurized) types three NEVO milks, so it decides nothing). Made of
+# F is not always F: a cheese whose only ingredient is milk would count if the class were F's alone. Per label
+# nutrient as in cq5_label_vs_nevo.rq. For another food, replace nevo:286 (three times).
+PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX nevo:   <https://w3id.org/brandedfoodskg/nevo/>
+PREFIX FOODON: <http://purl.obolibrary.org/obo/FOODON_>
+PREFIX gs1:    <https://ref.gs1.org/voc/>
+
+SELECT ?nutrient ?nevoValue (COUNT(DISTINCT ?product) AS ?products)
+       (ROUND(AVG(?value) * 10) / 10 AS ?mean) (MIN(?value) AS ?min) (MAX(?value) AS ?max)
+WHERE {
+  { SELECT DISTINCT ?product WHERE {                                 # the products first: as a subquery, far faster
+      nevo:286 a ?class . FILTER(?class != bfkg:NevoFood)
+      FILTER NOT EXISTS { ?other a ?class . ?other a bfkg:NevoFood . FILTER(?other != nevo:286) }
+      ?occ a ?class .
+      ?product FOODON:00002420 ?occ .                                # a top-level ingredient: the only one, or >= 95%
+      FILTER(NOT EXISTS { ?product FOODON:00002420 ?sibling FILTER(?sibling != ?occ) }
+             || EXISTS { ?occ bfkg:estimatedShareOfProduct/bfkg:value ?share FILTER(?share >= 95) })
+  } }
+  ?label bfkg:nevoComponent ?component .                             # gs1:fatPerNutrientBasis -> nevocomp:FAT
+  ?product ?label ?l . ?l gs1:value ?value .                         # only products have label values
+  nevo:286 ?component ?n . ?n gs1:value ?nevoValue .
+  BIND(STRBEFORE(STRAFTER(STR(?label), "voc/"), "PerNutrientBasis") AS ?nutrient)
+}
+GROUP BY ?nutrient ?nevoValue
+ORDER BY ?nutrient

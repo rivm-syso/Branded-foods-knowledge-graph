@@ -1,0 +1,14 @@
+where,from,to,term
+source|part|kind,UBERON_0001913,FOODON_02020891,cow milk
+source|part|kind,FOODON_02010012,FOODON_02020891,cow milk
+source|part|kind,NCBITaxon_381124,NCBITaxon_4577,Zea mays
+source|part|kind,FOODON_03411353,NCBITaxon_4072,Capsicum annuum
+source|part|kind,FOODON_03412633,NCBITaxon_4072,Capsicum annuum
+source,FOODON_02000403,NCBITaxon_9913,cattle
+source,FOODON_03411136,NCBITaxon_9823,pig
+source,FOODON_00001038,NCBITaxon_9823,pig
+source|part|kind|broader,CHEBI_48318,FOODON_00002375,food flavoring material
+source|part|kind,FOODON_00001274,FOODON_00001275,chicken egg food product
+source|part|kind|broader|type,FOODON_03316061,FOODON_00001275,chicken egg food product
+source|part|kind,FOODON_03412255,NCBITaxon_13216,Piper nigrum
+source|part|kind,FOODON_00001649,NCBITaxon_13216,Piper nigrum

@@ -1,0 +1,27 @@
+You get one item from a Dutch food ingredient list, and the parts written under it (in brackets, after a colon,
+or as a note). For each part, say whether it is:
+
+- "ingredient": a separate ingredient inside the item. The item is made of it or consists of it, together with
+  other things. Examples: tarwebloem, gist and zout in "paneermeel (tarwebloem, gist, zout)"; zonnebloem and
+  raapzaad in "plantaardige oliën (zonnebloem, raapzaad)"; E202 and E211 in "conserveermiddel: E202, E211".
+- "detail": something said about the item itself: what it is made from, its kind or variety, how it is made,
+  an allergen, a quality mark or certificate, where it comes from, another name or E-number for it, or a remark.
+  Examples: MELK in "roomboter (MELK)"; zonnebloem in "olie (zonnebloem)"; vrije uitloop in "kippenei (vrije
+  uitloop)"; E330 in "citroenzuur [E330]"; "in wisselende verhoudingen".
+
+When the item is the product itself, the parts are its ingredient list: every ingredient is "ingredient", also
+when it repeats a word of the product name, and also a function word with its additives ("voedingszuur:
+citroenzuur"); allergy warnings, footnotes and other remarks about the product are "detail".
+
+A part that names an ingredient is "ingredient", even when a remark is attached to it (such as "raapzaad in
+wisselende verhoudingen").
+
+Answer with JSON only: {"tags": [...]}, one tag per part, in the same order.
+
+Example
+Item: "plantaardige oliën (zonnebloem, raapzaad, in wisselende verhoudingen)" (vegetable oils)
+Parts:
+1. "zonnebloem" (sunflower)
+2. "raapzaad" (rapeseed)
+3. "in wisselende verhoudingen" (in varying proportions)
+Answer: {"tags": ["ingredient", "ingredient", "detail"]}

@@ -1,0 +1,374 @@
+entity,label,lang,type
+F:sweetener,sweeteners,en,alt
+F:sweetener,zoetstoffen,nl,alt
+F:colour,colours,en,alt
+F:colour,kleurstoffen,nl,alt
+F:colour,food colouring,en,alt
+F:preservative,preservatives,en,alt
+F:preservative,conserveermiddelen,nl,alt
+F:antioxidant,antioxidants,en,alt
+F:antioxidant,antioxidanten,nl,alt
+F:carrier,carriers,en,alt
+F:carrier,draagstoffen,nl,alt
+F:acid,acids,en,alt
+F:acid,voedingszuren,nl,alt
+F:acidity_regulator,acidity regulators,en,alt
+F:acidity_regulator,zuurteregelaars,nl,alt
+F:anti_caking_agent,anti-caking agents,en,alt
+F:anti_caking_agent,antiklontermiddelen,nl,alt
+F:anti_foaming_agent,anti-foaming agents,en,alt
+F:anti_foaming_agent,antischuimmiddelen,nl,alt
+F:bulking_agent,bulking agents,en,alt
+F:bulking_agent,vulstoffen,nl,alt
+F:emulsifier,emulsifiers,en,alt
+F:emulsifier,emulgatoren,nl,alt
+F:emulsifying_salt,smeltzouten,nl,alt
+F:firming_agent,firming agents,en,alt
+F:firming_agent,verstevigingsmiddelen,nl,alt
+F:flavour_enhancer,flavour enhancers,en,alt
+F:flavour_enhancer,smaakversterkers,nl,alt
+F:foaming_agent,foaming agents,en,alt
+F:foaming_agent,schuimmiddelen,nl,alt
+F:gelling_agent,gelling agents,en,alt
+F:gelling_agent,geleermiddelen,nl,alt
+F:glazing_agent,glazing agents,en,alt
+F:glazing_agent,glansmiddelen,nl,alt
+F:glazing_agent,lubricants,en,narrower
+F:glazing_agent,glijmiddelen,nl,narrower
+F:humectant,humectants,en,alt
+F:humectant,bevochtigingsmiddelen,nl,alt
+F:packaging_gas,packaging gases,en,alt
+F:packaging_gas,verpakkingsgassen,nl,alt
+F:propellant,propellants,en,alt
+F:propellant,propellant,en,alt
+F:propellant,drijfgassen,nl,alt
+F:raising_agent,raising agents,en,alt
+F:raising_agent,rijsmiddelen,nl,alt
+F:sequestrant,sequestrants,en,alt
+F:sequestrant,complexvormers,nl,alt
+F:stabiliser,stabilisers,en,alt
+F:stabiliser,stabilisatoren,nl,alt
+F:thickener,thickeners,en,alt
+F:thickener,verdikkingsmiddelen,nl,alt
+F:thickener,thickening agent,en,alt
+F:flour_treatment_agent,flour treatment agents,en,alt
+F:flour_treatment_agent,meelverbeteraars,nl,alt
+F:flour_treatment_agent,improving agent,en,alt
+F:contrast_enhancer,contrast enhancers,en,alt
+F:contrast_enhancer,contrastverhogers,nl,alt
+F:antibiotic,antibiotics,en,alt
+F:bleaching_agent,bleach,en,alt
+G:modified_starches,modified starch,en,alt
+G:modified_starches,gemodificeerd zetmeel,nl,alt
+G:modified_starches,Modified starch,en,alt
+G:benzoates,benzoates,en,alt
+G:benzoates,benzoaten,nl,alt
+G:p_hydroxybenzoates,p-hydroxybenzoates,en,alt
+G:p_hydroxybenzoates,PHB,en,abbrev
+G:p_hydroxybenzoates,p-Hydroxybenzoaten,nl,alt
+G:p_hydroxybenzoates,PHB,nl,abbrev
+G:sulphites,sulphites,en,alt
+G:sulphites,sulfites,en,alt
+G:sulphites,sulfieten,nl,alt
+G:propionates,propionates,en,alt
+G:propionates,propionaten,nl,alt
+G:tartrates,tartrates,en,alt
+G:tartrates,tartraten,nl,alt
+G:phosphates,phosphates,en,alt
+G:phosphates,fosfaten,nl,alt
+G:adipates,adipates,en,alt
+G:adipates,adipaten,nl,alt
+G:silicates,silicates,en,alt
+G:silicates,silicaten,nl,alt
+G:glutamates,glutamates,en,alt
+G:glutamates,glutamaten,nl,alt
+E101,riboflavin,en,narrower
+E101,vitamin B2,en,narrower
+E101,lactoflavin,en,former
+E102,FD&C Yellow 5,en,alt
+E104,Quinoline Yellow WS,en,alt
+E110,Sunset Yellow FCF,en,alt
+E110,Orange Yellow S,en,alt
+E110,FD&C Yellow 6,en,alt
+E110,Zonnegeel FCF,nl,alt
+E110,oranjegeel S,nl,alt
+E120,Carminic acid,en,narrower
+E120,Carmine,en,narrower
+E120,Cochineal,en,alt
+E120,Natural Red 4,en,alt
+E120,Karmijnzuur,nl,narrower
+E120,karmijn,nl,narrower
+E122,Azorubine,en,alt
+E122,Carmoisine,en,alt
+E122,Azorubine,nl,alt
+E122,karmozijn,nl,alt
+E123,FD&C Red 2,en,alt
+E124,Ponceau 4R,en,alt
+E124,Cochineal Red A,en,alt
+E124,Brilliant Scarlet 4R,en,alt
+E124,Ponceau 4R,nl,alt
+E124,cochenillerood A,nl,alt
+E125,Ponceau SX,en,alt
+E125,Scarlet GN,en,alt
+E127,FD&C Red 3,en,alt
+E129,FD&C Red 40,en,alt
+E132,Indigotine,en,alt
+E132,Indigo carmine,en,alt
+E132,FD&C Blue 2,en,alt
+E132,Indigotine,nl,alt
+E132,indigokarmijn,nl,alt
+E133,FD&C Blue 1,en,alt
+E140,Chlorophylls,en,narrower
+E140,chlorophyllins,en,narrower
+E140,Chlorofylen,nl,narrower
+E140,chlorofylinen,nl,narrower
+E141,Copper complexes of chlorophylls and chlorophyllins,en,alt
+E143,FD&C Green 3,en,alt
+E150b,Caustic sulfite caramel,en,alt
+E150d,Sulfite ammonia caramel,en,alt
+E151,Black PN,en,alt
+E151,Brilliant Black BN,en,alt
+E154,kipper brown,en,alt
+E155,chocolate brown HT,en,alt
+E160a,Alpha-carotene,en,narrower
+E160a,Beta-carotene,en,narrower
+E160a,Gamma-carotene,en,narrower
+E160b,Annatto,en,alt
+E160b(i),bixin,en,narrower
+E160b(i),bixine,nl,narrower
+E160b(ii),norbixin,en,narrower
+E160b(ii),norbixine,nl,narrower
+E160c,Paprika extract,en,alt
+E160c,Paprika oleoresin,en,alt
+E160c,capsanthin,en,narrower
+E160c,capsorubin,en,narrower
+E160c,Paprika-extract,nl,alt
+E160c,capsanthine,nl,narrower
+E160c,capsorubine,nl,narrower
+E160e,Beta-apo-8'-carotenal (C 30),en,alt
+E162,Beetroot Red,en,alt
+E162,betanin,en,narrower
+E162,Bietenrood,nl,alt
+E162,betanine,nl,narrower
+E170,Chalk,en,alt
+E172,Iron oxides and iron hydroxides,en,alt
+E172,IJzeroxiden en ijzerhydroxiden,nl,alt
+E172,Iron oxides,en,narrower
+E172,iron hydroxides,en,narrower
+E172,IJzeroxiden,nl,narrower
+E172,ijzerhydroxiden,nl,narrower
+E180,Pigment Rubine,en,alt
+E180,Lithol Rubine BK,en,alt
+E182,Orcein,en,alt
+E182,Orchil,en,alt
+E214,Ethylparaben,en,alt
+E214,ethyl para-hydroxybenzoate,en,alt
+E215,Sodium ethyl para-hydroxybenzoate,en,alt
+E216,propyl para-hydroxybenzoate,en,alt
+E218,Methylparaben,en,alt
+E218,methyl para-hydroxybenzoate,en,alt
+E219,Sodium methyl para-hydroxybenzoate,en,alt
+E220,Sulfur dioxide,en,alt
+E221,Sodium sulfite,en,alt
+E222,Sodium bisulfite,en,alt
+E222,sodium hydrogen sulfite,en,alt
+E223,Sodium metabisulfite,en,alt
+E224,Potassium metabisulfite,en,alt
+E226,Calcium sulfite,en,alt
+E227,Calcium hydrogen sulfite,en,alt
+E228,Potassium hydrogen sulfite,en,alt
+E230,Biphenyl,en,alt
+E230,diphenyl,en,alt
+E235,Pimaracin,en,alt
+E239,Hexamine,en,alt
+E251,Chile saltpetre,en,alt
+E252,Saltpetre,en,alt
+E261,Potassium acetate,en,alt
+E262(ii),sodium hydrogen acetate,en,alt
+E285,Sodium tetraborate,en,alt
+E285,borax,en,alt
+E285,Natriumtetraboraat,nl,alt
+E285,borax,nl,alt
+E300,vitamin C,en,alt
+E304,Ascorbyl palmitate,en,narrower
+E306,Tocopherols,en,alt
+E306,Vitamin E,en,related
+E319,Tertiary-butyl hydroquinone,en,alt
+E319,tert-Butylhydroquinone,en,alt
+E319,TBHQ,en,abbrev
+E319,tert-Butylhydrochinon,nl,alt
+E319,TBHQ,nl,abbrev
+E320,Butylated hydroxyanisole,en,alt
+E320,BHA,en,abbrev
+E320,Butylhydroxyanisool,nl,alt
+E320,BHA,nl,abbrev
+E321,Butylated hydroxytoluene,en,alt
+E321,BHT,en,abbrev
+E321,Butylhydroxytolueen,nl,alt
+E321,BHT,nl,abbrev
+E322,Lecithin,en,alt
+E331(iii),trisodium citrate,en,alt
+E332(ii),tripotassium citrate,en,alt
+E333(iii),tricalcium citrate,en,alt
+E334,Tartaric acid,en,alt
+E334,Wijnsteenzuur,nl,alt
+E336(i),cream of tartar,en,alt
+E385,Calcium disodium ethylene diamine tetra-acetate,en,alt
+E385,Calcium disodium EDTA,en,abbrev
+E385,Calcium disodium ethylene diamine tetraacetate,en,alt
+E385,Calciumdinatrium-ethyleendiaminetetraäcetaat,nl,alt
+E385,calciumdinatrium-EDTA,nl,abbrev
+E386,Disodium EDTA,en,abbrev
+E392,Carnosic acid,en,narrower
+E405,"Propane-1,2-diol alginate",en,alt
+E405,Propylene glycol alginate,en,alt
+E407a,Processed eucheuma seaweed,en,alt
+E410,Carob gum,en,alt
+E414,Gum arabic,en,alt
+E414,acacia gum,en,alt
+E431,Polyoxyethene (40) stearate,en,alt
+E432,Polyoxyethylene sorbitan monolaurate,en,alt
+E432,polysorbate 20,en,alt
+E432,Polyoxyethene (20) sorbitan monolaurate,en,alt
+E432,Polyoxyethyleensorbitaanmonolauraat,nl,alt
+E432,polysorbaat 20,nl,alt
+E433,Polyoxyethylene sorbitan monooleate,en,alt
+E433,polysorbate 80,en,alt
+E433,Polyoxyethene (20) sorbitan monooleate,en,alt
+E433,Polyoxyethyleensorbitaanmonoöleaat,nl,alt
+E433,polysorbaat 80,nl,alt
+E434,Polyoxyethylene sorbitan monopalmitate,en,alt
+E434,polysorbate 40,en,alt
+E434,Polyoxyethene (20) sorbitan monopalmitate,en,alt
+E434,Polyoxyethyleensorbitaanmonopalmitaat,nl,alt
+E434,polysorbaat 40,nl,alt
+E435,Polyoxyethylene sorbitan monostearate,en,alt
+E435,polysorbate 60,en,alt
+E435,Polyoxyethene (20) sorbitan monostearate,en,alt
+E435,Polyoxyethyleensorbitaanmonostearaat,nl,alt
+E435,polysorbaat 60,nl,alt
+E436,Polyoxyethylene sorbitan tristearate,en,alt
+E436,polysorbate 65,en,alt
+E436,Polyoxyethene (20) sorbitan tristearate,en,alt
+E436,Polyoxyethyleensorbitaantristearaat,nl,alt
+E436,polysorbaat 65,nl,alt
+E451(i),pentasodium triphosphate,en,alt
+E463a,Low-substituted hydroxypropyl cellulose,en,alt
+E463a,L-HPC,en,abbrev
+E463a,Licht gesubstitueerde hydroxypropylcellulose,nl,alt
+E463a,L-HPC,nl,abbrev
+E464,Hypromellose,en,alt
+E464,hydroxypropyl methylcellulose,en,alt
+E466,Sodium carboxy methyl cellulose,en,alt
+E466,Cellulose gum,en,alt
+E466,Carboxymethyl cellulose,en,alt
+E466,Sodium carboxymethyl cellulose,en,alt
+E466,Natriumcarboxymethylcellulose,nl,alt
+E466,cellulosegom,nl,alt
+E468,Cross-linked sodium carboxy methyl cellulose,en,alt
+E468,cross linked cellulose gum,en,alt
+E468,Crosslinked sodium carboxymethyl cellulose,en,alt
+E468,Croscarmellose,en,alt
+E468,Vernette natriumcarboxymethylcellulose,nl,alt
+E468,vernette cellulosegom,nl,alt
+E469,Enzymatically hydrolysed carboxy methyl cellulose,en,alt
+E469,Enzymatically hydrolysed cellulose gum,en,alt
+E469,Enzymically hydrolysed carboxymethylcellulose,en,alt
+E469,Enzymatisch gehydrolyseerde carboxymethylcellulose,nl,alt
+E469,enzymatisch gehydrolyseerde cellulosegom,nl,alt
+E471,Mono- and diglycerides of fatty acids,en,alt
+E471,glyceryl monostearate,en,narrower
+E471,glyceryl distearate,en,narrower
+E477,propylene glycol esters of fatty acids,en,alt
+E479b,Thermally oxidized soya bean oil interacted with mono- and diglycerides of fatty acids,en,alt
+E488,polyglycerate 60,en,alt
+E500(ii),Sodium hydrogen carbonate,en,alt
+E501(ii),Potassium hydrogen carbonate,en,alt
+E503(ii),Ammonium hydrogen carbonate,en,alt
+E504(ii),Magnesium hydrogen carbonate,en,alt
+E510,Ammonium chloride,en,alt
+E510,ammonia solution,en,related
+E513,Sulfuric acid,en,alt
+E514,Sodium sulfates,en,alt
+E515,Potassium sulfates,en,alt
+E516,Calcium sulfate,en,alt
+E517,Ammonium sulfate,en,alt
+E518,Epsom salts,en,alt
+E520,Aluminium sulfate,en,alt
+E521,Aluminium sodium sulfate,en,alt
+E522,Aluminium potassium sulfate,en,alt
+E523,Aluminium ammonium sulfate,en,alt
+E551,Silica,en,alt
+E554,Sodium aluminosilicate,en,alt
+E555,potassium aluminosilicate,en,alt
+E556,Calcium aluminosilicate,en,alt
+E559,Aluminium silicate,en,alt
+E559,Kaolin,en,alt
+E559,Aluminiumsilicaat,nl,alt
+E559,kaolien,nl,alt
+E572,Magnesium stearate,en,narrower
+E572,calcium stearate,en,narrower
+E575,Glucono delta-lactone,en,alt
+E621,MSG,en,abbrev
+E627,sodium guanylate,en,alt
+E640,Glycine,en,narrower
+E640,Glycine,nl,narrower
+E640,natriumglycinaat,nl,narrower
+E901,Beeswax,en,alt
+E901,Bijenwas,nl,alt
+E912,Montanic acid esters,en,alt
+E912,Montan acid esters,en,alt
+E913,Lanolin,en,alt
+E913,sheep wool grease,en,alt
+E914,Oxidized polyethylene wax,en,alt
+E914,oxidized polyethylene,en,alt
+E927b,urea,en,alt
+E950,Acesulfame potassium,en,alt
+E952,Cyclamate,en,alt
+E952,Cyclamic acid,en,narrower
+E952,sodium cyclamate,en,narrower
+E952,calcium cyclamate,en,narrower
+E953,Isomaltitol,en,alt
+E954,Saccharin,en,narrower
+E954,sodium saccharin,en,narrower
+E954,potassium saccharin,en,narrower
+E954,calcium saccharin,en,narrower
+E955,Trichlorogalactosucrose,en,alt
+E959,Neohesperidine dihydrochalcone,en,alt
+E962,Aspartame-acesulfame salt,en,alt
+E1203,Polyvinyl alcohol,en,alt
+E1203,PVA,en,abbrev
+E1203,Polyvinylalcohol,nl,alt
+E1203,PVA,nl,abbrev
+E1400,Dextrins,en,alt
+E1400,roasted starch white and yellow,en,alt
+E1404,Oxidized starch,en,alt
+E1420,Starch acetate esterified with acetic anhydride,en,alt
+E1517,Glyceryl diacetate,en,alt
+E1517,diacetin,en,alt
+E1517,Glyceryldiacetaat,nl,alt
+E1517,diacetine,nl,alt
+E1518,Glyceryl triacetate,en,alt
+E1518,triacetin,en,alt
+E1518,Glyceryltriacetaat,nl,alt
+E1518,triacetine,nl,alt
+E1520,"Propane-1, 2-diol",en,alt
+E1520,propylene glycol,en,alt
+E1520,"Propaan-1,2-diol",nl,alt
+E1520,propyleenglycol,nl,alt
+E1521,Polyethylene glycol 8000,en,narrower
+F:binding_agent,binder,en,alt
+F:binding_agent,bindmiddelen,nl,alt
+G:modified_starches,gemodificeerd voedingszetmeel,nl,alt
+G:modified_starches,gemodificeerd voedselzetmeel,nl,alt
+G:modified_starches,modified food starch,en,alt
+F:vitamin,vitaminen,nl,alt
+F:vitamin,vitamines,nl,alt
+F:vitamin,vitamins,en,alt
+F:mineral,mineralen,nl,alt
+F:mineral,minerals,en,alt
+F:flour_treatment_agent,bloemverbeteraar,nl,alt
+F:flour_treatment_agent,flour improver,en,alt
+F:flour_treatment_agent,flour improvers,en,alt
+F:emulsifying_salt,melting salt,en,alt
+F:emulsifying_salt,melting salts,en,alt

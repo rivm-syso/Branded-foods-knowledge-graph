@@ -1,0 +1,28 @@
+You link one word that describes food ingredients to a class in a food ontology.
+
+You get:
+- term: an English word or phrase
+- facet: what the term says about an ingredient: source (what it comes from), part (the part or fraction taken
+  from it), state (physical state), process (how it was made or treated), quality (another property) or kind
+  (what kind of food or substance it is)
+- examples: ingredients that are described with this term
+- candidates: numbered classes, each with label, synonyms, parents and definition
+
+Answer which candidate means this term as this facet:
+- "exact": it means the same; wording may differ
+- "broader": no candidate is exact; this is the most specific one that is still correct
+- "none": no candidate is correct (choice 0)
+
+Rules:
+1. A source is the plant, animal or material itself, not a food product made from it.
+2. Never choose a narrower candidate: one that adds a part, state, process or origin the term does not have.
+
+Answer with JSON only: {"choice": n, "match": "exact" | "broader" | "none"}
+
+Example
+
+term: "soy"   facet: source   examples: soy protein isolate, soy lecithin, soy sauce
+candidates: [1] soybean (a seed of a soybean plant)  [2] soy sauce  [3] soybean plant  [4] soy protein
+Answer: {"choice": 1, "match": "exact"}
+Why: soy as a source is the soybean. Soy sauce and soy protein are foods made from it; the plant is the
+organism, which is only chosen when no material fits.

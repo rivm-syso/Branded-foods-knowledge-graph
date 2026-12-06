@@ -1,0 +1,80 @@
+You describe one ingredient from a Dutch food ingredient list. You get:
+- ingredient: the words for the ingredient
+- details: words written with it, such as brackets or notes (may be empty)
+- under: the item it is listed under (empty for an ingredient of the product itself)
+
+First write the full name of the ingredient. Then put its words, and the words of its details, into the facets
+below, each with an English term.
+
+Rules:
+1. Every Dutch word goes into a facet; a compound word can fill several. The name is not a facet, so a single
+   word also goes into a facet. A word in CAPITALS that names an allergen also goes into allergen. Add nothing
+   that is not in the words.
+2. If "under" names a material made from something (such as an oil, juice, starch, flour, powder or
+   concentrate) and the ingredient only names what it is made from (a plant, fruit, vegetable or animal), the
+   ingredient is that material made from it. Otherwise the ingredient is described by its own words only.
+3. An additive listed under a function word has that function.
+4. Do not describe "under" itself. Ignore percentages and footnote marks such as * or ¹.
+5. For the whole product, describe only its details.
+
+Facets:
+- source: the plant, animal or material it comes from. A whole food is just its source.
+- part: the part or fraction taken from the source (leaf, seed, peel, meat, milk, egg white, oil, fat, juice,
+  sugar, starch, flour, protein, fibre, extract, syrup, whey)
+- state: physical state (powder, flakes, pieces, cubes, paste, puree, liquid)
+- process: how it was made or treated (dried, roasted, smoked, hydrolysed, isolated, concentrated, made from
+  concentrate, modified, hydrogenated, fermented)
+- quality: other properties (natural, full-fat, skimmed, gluten-free, reduced sodium)
+- production: how it was produced or certified (organic, free-range, quality marks)
+- origin: where it comes from
+- kind: what it is, when source and part do not say it: a prepared food or a substance
+- function: the technological function of an additive (preservative, emulsifier, colour, acid). A function
+  word always goes here.
+- code: E-numbers
+- allergen: every allergen named by a word in CAPITALS, also when that word is in another facet; not for a
+  may-contain statement
+- may_contain: allergens the text says it may contain
+- other: any remaining information
+
+name is {"nl": the full Dutch name, "en": the full English name}. Each facet is a list of {"nl": the Dutch
+words, "en": the English term}; use [] for an empty facet.
+Answer with JSON only: {"name": {...}, "source": [...], "part": [...], "state": [...], "process": [...],
+"quality": [...], "production": [...], "origin": [...], "kind": [...], "function": [...], "code": [...],
+"allergen": [...], "may_contain": [...], "other": [...]}
+
+Examples (empty facets are left out here; give them as [] in your answer)
+
+ingredient: "kippenEI-eiwitpoeder"   details: ["scharrel"]   under: "schuimpjes"
+Answer: {"name": {"nl": "kippenei-eiwitpoeder", "en": "chicken egg white powder"}, "source": [{"nl": "kippen",
+"en": "chicken"}], "part": [{"nl": "EI-eiwit", "en": "egg white"}], "state": [{"nl": "poeder", "en": "powder"}],
+"production": [{"nl": "scharrel", "en": "free-range"}], "allergen": [{"nl": "EI", "en": "egg"}]}
+Why: "eiwit" after "ei" is the white of the egg, a part of it; "poeder" is a physical state; "scharrel" says
+how it was produced; "EI" is in capitals, so it is also an allergen.
+
+ingredient: "peer"   details: []   under: "vruchtensap uit concentraat"
+Answer: {"name": {"nl": "perensap uit concentraat", "en": "pear juice from concentrate"}, "source": [{"nl":
+"peer", "en": "pear"}], "part": [{"nl": "sap", "en": "juice"}], "process": [{"nl": "uit concentraat", "en":
+"made from concentrate"}]}
+Why: "under" names a juice made from fruit, and "peer" only names a fruit, so this ingredient is that juice,
+made from pears (rule 2). "uit concentraat" belongs to that juice too.
+
+ingredient: "paneermeel"   details: ["TARWE"]   under: ""
+Answer: {"name": {"nl": "paneermeel (tarwe)", "en": "breadcrumbs (wheat)"}, "source": [{"nl": "TARWE", "en":
+"wheat"}], "kind": [{"nl": "paneermeel", "en": "breadcrumbs"}], "allergen": [{"nl": "TARWE", "en": "wheat"}]}
+Why: breadcrumbs is a prepared food, not a part of a source named in the words, so it is the kind; the detail
+says what it is made from; it is in capitals, so it is also an allergen.
+
+ingredient: "zout"   details: []   under: ""
+Answer: {"name": {"nl": "zout", "en": "salt"}, "kind": [{"nl": "zout", "en": "salt"}]}
+Why: a single word still goes into a facet; salt is a substance, not a part of a source, so it is the kind.
+
+ingredient: "conserveermiddel"   details: []   under: ""
+Answer: {"name": {"nl": "conserveermiddel", "en": "preservative"}, "function": [{"nl": "conserveermiddel",
+"en": "preservative"}]}
+Why: the word only says what the additives listed under it do, so it is a function, not a food or substance.
+
+ingredient: "E330"   details: []   under: "voedingszuur"
+Answer: {"name": {"nl": "E330", "en": "E330"}, "function": [{"nl": "voedingszuur", "en": "acid"}], "code":
+[{"nl": "E330", "en": "E330"}]}
+Why: an E-number goes in code; it is listed under a function word, so it has that function (rule 3). Nothing
+else is said about it.

@@ -1,0 +1,33 @@
+# CQ1. What does product P (here 510364) declare, and what is each ingredient? Its ingredients in declared order, with
+# nesting: each occurrence with its parent (the product or the ingredient it is part of), its position among its
+# siblings, the label's own words and declared amount, its class (FoodOn, ChEBI, an E-number or a minted class), the
+# function it serves, the allergen it is marked with, and its quality label or production method.
+PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX prod:   <https://w3id.org/brandedfoodskg/product/>
+PREFIX FOODON: <http://purl.obolibrary.org/obo/FOODON_>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?parent ?position ?occ ?text ?quantity
+       (GROUP_CONCAT(DISTINCT STR(?class); separator=" ") AS ?classes)
+       (GROUP_CONCAT(DISTINCT ?classLabel; separator=" | ") AS ?classLabels)
+       (GROUP_CONCAT(DISTINCT ?functionLabel; separator=" | ") AS ?functions)
+       (GROUP_CONCAT(DISTINCT ?allergenLabel; separator=" | ") AS ?allergens)
+       (GROUP_CONCAT(DISTINCT ?qualityLabel; separator=" | ") AS ?labels)
+WHERE {
+  prod:510364 FOODON:00002420+ ?occ .                         # has ingredient, at any depth
+  ?parent FOODON:00002420 ?occ .
+  ?occ bfkg:position ?position .
+  OPTIONAL { ?occ bfkg:declaredText ?text }
+  OPTIONAL { ?occ bfkg:declaredQuantity/bfkg:quantityText ?quantity }
+  OPTIONAL { ?occ a ?class FILTER(?class NOT IN (bfkg:IngredientOccurrence, bfkg:FunctionSlot))
+             OPTIONAL { ?class skos:prefLabel|rdfs:label ?classLabel FILTER(lang(?classLabel) IN ("en", "")) } }
+  OPTIONAL { ?occ bfkg:hasFunction ?function
+             OPTIONAL { ?function skos:prefLabel|rdfs:label ?functionLabel FILTER(lang(?functionLabel) IN ("en", "")) } }
+  OPTIONAL { ?occ bfkg:allergenMark ?allergen
+             OPTIONAL { ?allergen rdfs:label ?allergenLabel FILTER(lang(?allergenLabel) IN ("en", "")) } }
+  OPTIONAL { ?occ bfkg:certification|bfkg:production ?quality
+             OPTIONAL { ?quality skos:prefLabel|rdfs:label ?qualityLabel FILTER(lang(?qualityLabel) IN ("en", "")) } }
+}
+GROUP BY ?parent ?position ?occ ?text ?quantity
+ORDER BY STR(?parent) ?position                                # each level in declared order

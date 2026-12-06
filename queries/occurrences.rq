@@ -1,0 +1,36 @@
+# One row per ingredient occurrence of every product: its place in the tree, the label's text and %, the share of the
+# product derived from that %, its class and function. ?parent is the product itself for a top-level slot.
+# An occurrence with two functions (rare) gives two rows. For one product, uncomment the FILTER line.
+PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX bfgraph: <https://w3id.org/brandedfoodskg/graph/>
+PREFIX FOODON: <http://purl.obolibrary.org/obo/FOODON_>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?product ?occ ?parent ?position ?text ?quantityText ?pct ?comparator
+       ?share ?shareLow ?shareHigh ?shareMethod ?slot ?class ?classLabel ?function ?unmatched
+WHERE {
+  GRAPH bfgraph:declared {
+    VALUES ?kind { bfkg:IngredientOccurrence bfkg:FunctionSlot }
+    ?occ a ?kind .
+    # FILTER(STRSTARTS(STR(?occ), "https://w3id.org/brandedfoodskg/product/878695/"))
+    ?parent FOODON:00002420 ?occ .
+    OPTIONAL { ?occ bfkg:position ?position }
+    OPTIONAL { ?occ bfkg:declaredText ?text }
+    OPTIONAL { ?occ bfkg:declaredQuantity ?q .
+               ?q bfkg:quantityText ?quantityText .
+               OPTIONAL { ?q bfkg:value ?pct }
+               OPTIONAL { ?q bfkg:comparator ?comparator } }
+  }
+  BIND(IRI(STRBEFORE(STR(?occ), "/i/")) AS ?product)
+  BIND(?kind = bfkg:FunctionSlot AS ?slot)
+  OPTIONAL { ?occ bfkg:estimatedShareOfProduct ?s .
+             ?s bfkg:method ?shareMethod .
+             OPTIONAL { ?s bfkg:value ?share }
+             OPTIONAL { ?s bfkg:lowerBound ?shareLow }      # one OPTIONAL per bound: together in one they made
+             OPTIONAL { ?s bfkg:upperBound ?shareHigh } }   # Oxigraph scan all bounds for every row
+  OPTIONAL { GRAPH bfgraph:interpreted { ?occ a ?class }
+             OPTIONAL { ?class rdfs:label ?classLabel FILTER(lang(?classLabel) IN ("en", "")) } }
+  OPTIONAL { ?occ bfkg:hasFunction|bfkg:declaredFunction ?f
+             BIND(STRAFTER(STR(?f), "/function/") AS ?function) }
+  OPTIONAL { ?occ bfkg:unmatched ?unmatched }
+}

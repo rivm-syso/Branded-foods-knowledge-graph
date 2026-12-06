@@ -1,0 +1,36 @@
+# CQ2. Which products contain, at any depth, an ingredient that is or comes from X (here milk: FoodOn "dairy food
+# product"), and do they declare it as an allergen (here GS1 AM, milk)? An occurrence is found by its class, FoodOn's
+# or a minted class under X ("class"), or by what its class, or a class above it, is made from (bfkg:source under X:
+# milk protein, butter flavouring; "source"). Per product: how it was found, an example ingredient, and the level at
+# which the product's allergen summary lists milk (contains, may contain, or none).
+# For pig, use FoodOn "pig food product" (FOODON:00002663) for X and add NCBITaxon:9823 (Sus scrofa) as a source root;
+# other facets work the same way (bfkg:process facet:process-protein-isol finds added protein isolates).
+PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX FOODON: <http://purl.obolibrary.org/obo/FOODON_>
+PREFIX gs1:    <https://ref.gs1.org/voc/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?product ?name (GROUP_CONCAT(DISTINCT ?route; separator=" ") AS ?foundBy) (SAMPLE(?text) AS ?exampleIngredient)
+       (SAMPLE(?level) AS ?milkAllergen)
+WHERE {
+  { SELECT ?product ?occ ?route WHERE {    # the occurrences and their products first, then the rest
+      {
+        ?class rdfs:subClassOf* FOODON:00001256 . ?occ a ?class .
+        ?product FOODON:00002420+ ?occ .                       # has ingredient, at any depth
+        BIND("class" AS ?route)
+      } UNION {
+        ?src rdfs:subClassOf* FOODON:00001256 . ?a bfkg:source ?src . ?class rdfs:subClassOf* ?a . ?occ a ?class .
+        FILTER NOT EXISTS { ?class rdfs:subClassOf* FOODON:00001256 }
+        ?product FOODON:00002420+ ?occ .
+        BIND("source" AS ?route)
+      }
+      FILTER EXISTS { ?product a gs1:FoodBeverageTobaccoProduct }  # not a NEVO recipe (as a pattern: far slower)
+  } }
+  ?product gs1:productName ?name .
+  OPTIONAL { ?occ bfkg:declaredText ?text }
+  OPTIONAL { ?product gs1:hasAllergen [ gs1:allergenType gs1:AllergenTypeCode-AM ;
+                                        gs1:allergenLevelOfContainmentCode ?code ] }
+  BIND(COALESCE(STRAFTER(STR(?code), "LevelOfContainmentCode-"), "none") AS ?level)
+}
+GROUP BY ?product ?name
+ORDER BY ?product

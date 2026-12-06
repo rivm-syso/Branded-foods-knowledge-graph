@@ -1,0 +1,274 @@
+substance,codes,chebi,chebi_name
+Curcumin,E100,CHEBI:3962,curcumin
+riboflavin,E101,CHEBI:17015,riboflavin
+vitamin B2,E101,CHEBI:176838,vitamin B2
+Tartrazine,E102,CHEBI:9405,tartrazine
+Alkannin,E103,CHEBI:2578,Alkannin
+Quinoline Yellow,E104,CHEBI:53700,quinoline yellow
+Sunset Yellow FCF,E110,CHEBI:82538,Sunset Yellow FCF
+Carminic acid,E120,CHEBI:78310,carminic acid
+Azorubine,E122,CHEBI:180754,Azorubine
+Carmoisine,E122,CHEBI:82414,Carmoisine
+Amaranth,E123,CHEBI:34533,Amaranth
+Ponceau SX,E125,CHEBI:82522,Ponceau SX
+Allura Red AC,E129,CHEBI:172687,Allura red AC
+Patent Blue V,E131,CHEBI:59601,patent blue V
+Indigo carmine,E132,CHEBI:31695,indigo carmine
+Fast Green FCF,E143,CHEBI:82468,Fast green FCF
+Brilliant Black BN,E151,CHEBI:233258,Brilliant Black BN
+Carbon black,E152,CHEBI:82297,carbon black
+Alpha-carotene,E160a,CHEBI:28425,alpha-carotene
+Beta-carotene,E160a,CHEBI:17579,beta-carotene
+Gamma-carotene,E160a,CHEBI:27740,gamma-carotene
+bixin,E160b(i),CHEBI:3136,bixin
+norbixin,E160b(ii),CHEBI:7623,Norbixin
+capsanthin,E160c,CHEBI:3375,capsanthin
+capsorubin,E160c,CHEBI:3378,capsorubin
+Lycopene,E160d,CHEBI:15948,lycopene
+Flavoxanthin,E161a,CHEBI:5087,Flavoxanthin
+Lutein,E161b,CHEBI:28838,lutein
+Rubixanthin,E161d,CHEBI:8907,rubixanthin
+Violaxanthin,E161e,CHEBI:27295,violaxanthin
+Rhodoxanthin,E161f,CHEBI:8835,Rhodoxanthin
+Canthaxanthin,E161g,CHEBI:3362,canthaxanthin
+Zeaxanthin,E161h,CHEBI:27547,zeaxanthin
+Citranaxanthin,E161i,CHEBI:53217,citranaxanthin
+Astaxanthin,E161j,CHEBI:40968,astaxanthin
+betanin,E162,CHEBI:3080,Betanin
+Calcium carbonate,E170,CHEBI:3311,calcium carbonate
+Titanium dioxide,E171,CHEBI:32234,titanium dioxide
+Gold,E175,CHEBI:755184,gold
+Tannin,E181,CHEBI:26848,tannin
+Orcein,E182,CHEBI:90299,orcein
+Sorbic acid,E200,CHEBI:35962,sorbic acid
+Potassium sorbate,E202,CHEBI:77868,potassium sorbate
+Heptyl p-hydroxybenzoate,E209,CHEBI:34788,Heptyl p-hydroxybenzoate
+Benzoic acid,E210,CHEBI:30746,benzoic acid
+Sodium benzoate,E211,CHEBI:113455,sodium benzoate
+Potassium benzoate,E212,CHEBI:751303,potassium benzoate
+Ethylparaben,E214,CHEBI:31575,ethylparaben
+Propylparaben,E216,CHEBI:32063,propylparaben
+Methylparaben,E218,CHEBI:31835,methylparaben
+Sulfur dioxide,E220,CHEBI:18422,sulfur dioxide
+Sodium sulfite,E221,CHEBI:86477,sodium sulfite
+Sodium metabisulfite,E223,CHEBI:750373,sodium metabisulfite
+Potassium metabisulfite,E224,CHEBI:752303,potassium metabisulfite
+Biphenyl,E230,CHEBI:17097,biphenyl
+Thiabendazole,E233,CHEBI:45979,thiabendazole
+Nisin,E234,CHEBI:71629,nisin
+Natamycin,E235,CHEBI:7488,natamycin
+Formic acid,E236,CHEBI:30751,formic acid
+Sodium formate,E237,CHEBI:62965,sodium formate
+Calcium formate,E238,CHEBI:81851,Calcium formate
+Formaldehyde,E240,CHEBI:16842,formaldehyde
+Potassium nitrite,E249,CHEBI:232610,potassium nitrite
+Sodium nitrite,E250,CHEBI:78870,sodium nitrite
+Sodium nitrate,E251,CHEBI:63005,sodium nitrate
+Potassium nitrate,E252,CHEBI:63043,potassium nitrate
+Acetic acid,E260,CHEBI:15366,acetic acid
+Potassium acetate,E261,CHEBI:32029,potassium acetate
+Sodium acetate,E262(i),CHEBI:32954,sodium acetate
+Calcium acetate,E263,CHEBI:3310,calcium acetate
+Ammonium acetate,E264,CHEBI:62947,ammonium acetate
+Dehydroacetic acid,E265,CHEBI:137426,dehydroacetic acid
+Sodium dehydroacetate,E266,CHEBI:752698,sodium dehydroacetate
+Lactic acid,E270,CHEBI:749277,lactic acid
+Propionic acid,E280,CHEBI:30768,propionic acid
+Sodium propionate,E281,CHEBI:132106,sodium propionate
+Calcium propionate,E282,CHEBI:81716,Calcium propionate
+Boric acid,E284,CHEBI:33118,boric acid
+borax,E285,CHEBI:86222,borax
+Carbon dioxide,E290,CHEBI:16526,carbon dioxide
+Malic acid,E296,CHEBI:6650,malic acid
+Fumaric acid,E297,CHEBI:18012,fumaric acid
+Ascorbic acid,E300,CHEBI:22652,ascorbic acid
+vitamin C,E300,CHEBI:176783,vitamin C
+Sodium ascorbate,E301,CHEBI:113451,sodium ascorbate
+Calcium ascorbate,E302,CHEBI:754791,calcium ascorbate
+Ascorbyl palmitate,E304,CHEBI:140768,ascorbyl palmitate
+Ascorbyl stearate,E305,CHEBI:138822,Ascorbyl stearate
+Alpha-tocopherol,E307,CHEBI:22470,alpha-tocopherol
+Gamma-tocopherol,E308,CHEBI:18185,gamma-tocopherol
+Delta-tocopherol,E309,CHEBI:47772,delta-tocopherol
+Octyl gallate,E311,CHEBI:83631,octyl gallate
+Dodecyl gallate,E312,CHEBI:175304,Dodecyl gallate
+Ethyl gallate,E313,CHEBI:87247,ethyl gallate
+Butylated hydroxyanisole,E320,CHEBI:76359,butylated hydroxyanisole
+Lecithin,E322,CHEBI:61995,lecithin
+Anoxomer,E323,CHEBI:753884,anoxomer
+Ethoxyquin,E324,CHEBI:77323,ethoxyquin
+Sodium lactate,E325,CHEBI:75228,sodium lactate
+Potassium lactate,E326,CHEBI:749293,potassium lactate
+Ammonium lactate,E328,CHEBI:749313,ammonium lactate
+Magnesium lactate,E329,CHEBI:755772,magnesium lactate
+Citric acid,E330,CHEBI:30769,citric acid
+Sodium citrate,E331(iii),CHEBI:53258,sodium citrate
+Calcium citrate,E333(iii),CHEBI:190513,calcium citrate
+Phosphoric acid,E338,CHEBI:26078,phosphoric acid
+Trisodium phosphate,E339(iii),CHEBI:37583,trisodium phosphate
+Tripotassium phosphate,E340(iii),CHEBI:190301,tripotassium phosphate
+monomagnesium phosphate,E343(i),CHEBI:747293,monomagnesium phosphate
+Dimagnesium phosphate,E343(ii),CHEBI:747292,dimagnesium phosphate
+Trimagnesium dicitrate,E345(i),CHEBI:131391,trimagnesium dicitrate
+Calcium tartrate,E354,CHEBI:190512,calcium tartrate
+Adipic acid,E355,CHEBI:30832,adipic acid
+Succinic acid,E363,CHEBI:15741,succinic acid
+Monosodium fumarate,E365,CHEBI:115087,monosodium fumarate
+Triammonium citrate,E380,CHEBI:63037,triammonium citrate
+Isopropyl citrate,E384,CHEBI:172491,Isopropyl citrate
+Carnosic acid,E392,CHEBI:65585,carnosic acid
+Calcium lactobionate,E399,CHEBI:751819,calcium lactobionate
+Alginic acid,E400,CHEBI:17548,alginic acid
+Sodium alginate,E401,CHEBI:53311,sodium alginate
+Calcium alginate,E404,CHEBI:755858,calcium alginate
+Propylene glycol alginate,E405,CHEBI:189044,Propylene glycol alginate
+Agar,E406,CHEBI:2509,agar
+Carrageenan,E407,CHEBI:3435,carrageenan
+Arabinogalactan,E409,CHEBI:27569,arabinogalactan
+Guar gum,E412,CHEBI:753416,guar gum
+Tragacanth,E413,CHEBI:753097,tragacanth
+Xanthan gum,E415,CHEBI:753740,xanthan gum
+Gellan gum,E418,CHEBI:85248,gellan gum
+Sorbitol,E420(i),CHEBI:17924,D-glucitol
+Mannitol,E421,CHEBI:29864,mannitol
+Glycerol,E422,CHEBI:17754,glycerol
+Gelatin,E428,CHEBI:5291,gelatin
+polysorbate 20,E432,CHEBI:53424,polysorbate 20
+polysorbate 80,E433,CHEBI:53426,polysorbate 80
+polysorbate 40,E434,CHEBI:53423,polysorbate 40
+polysorbate 60,E435,CHEBI:53425,polysorbate 60
+polysorbate 65,E436,CHEBI:752995,polysorbate 65
+pectin,E440(i),CHEBI:17309,pectin
+Sucrose acetate isobutyrate,E444,CHEBI:177717,sucrose acetate isobutyrate
+Ammonium polyphosphate,E452(v)|E545,CHEBI:147408,ammonium polyphosphate
+Beta-cyclodextrin,E459,CHEBI:495055,beta-cyclodextrin
+Microcrystalline cellulose,E460(i),CHEBI:757032,microcrystalline cellulose
+Powdered cellulose,E460(ii),CHEBI:757358,powdered cellulose
+Methyl cellulose,E461,CHEBI:53448,methyl cellulose
+Ethyl cellulose,E462,CHEBI:168398,Ethyl cellulose
+Hydroxypropyl cellulose,E463,CHEBI:749526,hydroxypropyl cellulose
+hydroxypropyl methylcellulose,E464,CHEBI:30618,hydroxypropyl methylcellulose
+Hypromellose,E464,CHEBI:753867,hypromellose
+glyceryl distearate,E471,CHEBI:756290,glyceryl distearate
+glyceryl monostearate,E471,CHEBI:748837,glyceryl monostearate
+Stearyl citrate,E484,CHEBI:168459,Stearyl citrate
+"Propane-1,2-diol",E490,CHEBI:16997,"propane-1,2-diol"
+Sorbitan monostearate,E491,CHEBI:183394,Sorbitan monostearate
+Sorbitan tristearate,E492,CHEBI:756391,sorbitan tristearate
+Sorbitan monolaurate,E493,CHEBI:755720,sorbitan monolaurate
+Sorbitan monooleate,E494,CHEBI:183688,Sorbitan monooleate
+Sorbitan monopalmitate,E495,CHEBI:190605,Sorbitan monopalmitate
+Sorbitan trioleate,E496,CHEBI:184756,Sorbitan trioleate
+Sodium carbonate,E500(i),CHEBI:29377,sodium carbonate
+Potassium carbonate,E501(i),CHEBI:131526,potassium carbonate
+Ammonium carbonate,E503(i),CHEBI:229630,ammonium carbonate
+Ammonium bicarbonate,E503(ii),CHEBI:184335,Ammonium bicarbonate
+Magnesium carbonate,E504(i),CHEBI:31793,magnesium carbonate
+Ferrous carbonate,E505,CHEBI:86235,ferrous carbonate
+Hydrochloric acid,E507,CHEBI:749659,hydrochloric acid
+Potassium chloride,E508,CHEBI:32588,potassium chloride
+Ammonium chloride,E510,CHEBI:31206,ammonium chloride
+Sulfuric acid,E513,CHEBI:26836,sulfuric acid
+Sodium sulfate,E514(i),CHEBI:32149,sodium sulfate
+potassium sulfate,E515(i),CHEBI:32036,potassium sulfate
+Calcium sulfate,E516,CHEBI:31346,calcium sulfate
+Ammonium sulfate,E517,CHEBI:62946,ammonium sulfate
+Magnesium sulfate,E518,CHEBI:32599,magnesium sulfate
+Copper(II) sulfate,E519,CHEBI:23414,copper(II) sulfate
+Aluminium sulfate,E520,CHEBI:74772,aluminium sulfate
+Sodium hydroxide,E524,CHEBI:32145,sodium hydroxide
+Potassium hydroxide,E525,CHEBI:32035,potassium hydroxide
+Calcium hydroxide,E526,CHEBI:35150,calcium hydroxide
+Ammonium hydroxide,E527,CHEBI:18219,ammonium hydroxide
+Magnesium hydroxide,E528,CHEBI:35149,magnesium hydroxide
+Calcium oxide,E529,CHEBI:31344,calcium oxide
+Magnesium oxide,E530,CHEBI:31794,magnesium oxide
+Sodium thiosulfate,E539,CHEBI:132112,sodium thiosulfate
+Sodium silicate,E550(i),CHEBI:60720,sodium silicate
+Silicon dioxide,E551,CHEBI:30563,silicon dioxide
+Calcium silicate,E552,CHEBI:190294,calcium silicate
+Magnesium silicate,E553a(i),CHEBI:754025,magnesium silicate
+Magnesium trisilicate,E553a(ii),CHEBI:750443,magnesium trisilicate
+Talc,E553b,CHEBI:32178,Talc
+Bentonite,E558,CHEBI:133354,bentonite
+Kaolin,E559,CHEBI:140503,kaolin
+Sepiolite,E562,CHEBI:82533,Sepiolite
+calcium stearate,E572,CHEBI:190296,calcium stearate
+Gluconic acid,E574,CHEBI:24266,gluconic acid
+Sodium gluconate,E576,CHEBI:84997,sodium gluconate
+Potassium gluconate,E577,CHEBI:32032,Potassium gluconate
+Calcium gluconate,E578,CHEBI:3309,calcium gluconate
+Ferrous gluconate,E579,CHEBI:31608,Ferrous gluconate
+Magnesium gluconate,E580,CHEBI:756214,magnesium gluconate
+Ferrous lactate,E585,CHEBI:81048,Ferrous lactate
+Glutamic acid,E620,CHEBI:18237,glutamic acid
+Monosodium glutamate,E621,CHEBI:64220,monosodium glutamate
+Disodium inosinate,E631,CHEBI:184785,Disodium inosinate
+Ethyl maltol,E637,CHEBI:169105,Ethyl maltol
+Glycine,E640,CHEBI:15428,glycine
+L-leucine,E641,CHEBI:15603,L-leucine
+Zinc acetate,E650,CHEBI:62984,zinc acetate
+Tetracyclines,E701,CHEBI:26895,tetracyclines
+Chlortetracycline,E702,CHEBI:27644,chlortetracycline
+Oxytetracycline,E703,CHEBI:27701,oxytetracycline
+Oleandomycin,E704,CHEBI:16869,oleandomycin
+Penicillin G procaine,E707,CHEBI:749343,penicillin g procaine
+Penicillin G benzathine,E708,CHEBI:756117,penicillin g benzathine
+Tylosin,E713,CHEBI:17658,tylosin
+Monensin A,E714,CHEBI:27617,monensin A
+Avoparcin,E715,CHEBI:753225,avoparcin
+Salinomycin,E716,CHEBI:80025,Salinomycin
+Candelilla wax,E902,CHEBI:753040,candelilla wax
+Shellac,E904,CHEBI:753517,shellac
+Mineral oil,E905a,CHEBI:754044,mineral oil
+Petrolatum,E905b,CHEBI:753513,petrolatum
+Lanolin,E913,CHEBI:753362,lanolin
+Potassium iodate,E917,CHEBI:234593,Potassium Iodate
+L-cysteine,E920,CHEBI:17561,L-cysteine
+L-cystine,E921,CHEBI:16283,L-cystine
+Ammonium persulfate,E923,CHEBI:156543,ammonium persulfate
+Potassium bromate,E924,CHEBI:38211,potassium bromate
+Chlorine dioxide,E926,CHEBI:52357,chlorine dioxide
+Azodicarbonamide,E927a,CHEBI:156571,azodicarbonamide
+urea,E927b,CHEBI:16199,urea
+Benzoyl peroxide,E928,CHEBI:82405,Benzoyl peroxide
+Calcium peroxide,E930,CHEBI:48233,calcium peroxide
+Dichlorodifluoromethane,E940,CHEBI:229860,dichlorodifluoromethane
+Nitrous oxide,E942,CHEBI:749671,nitrous oxide
+Butane,E943a,CHEBI:37808,butane
+Isobutane,E943b,CHEBI:30363,isobutane
+Propane,E944,CHEBI:32879,propane
+Octafluorocyclobutane,E946,CHEBI:31007,octafluorocyclobutane
+Hydrogen,E949,CHEBI:757215,hydrogen
+Acesulfame K,E950,CHEBI:184415,Acesulfame k
+Aspartame,E951,CHEBI:2877,aspartame
+Cyclamate,E952,CHEBI:82431,Cyclamate
+Isomalt,E953,CHEBI:150326,isomalt
+Saccharin,E954,CHEBI:32111,saccharin
+Sucralose,E955,CHEBI:32159,sucralose
+Alitame,E956,CHEBI:184021,Alitame
+Thaumatin,E957,CHEBI:753122,thaumatin
+Neotame,E961,CHEBI:83503,neotame
+Maltitol,E965(i),CHEBI:68428,maltitol
+Lactitol,E966,CHEBI:75323,lactitol
+Xylitol,E967,CHEBI:17151,xylitol
+Erythritol,E968,CHEBI:17113,erythritol
+Cholic acid,E1000,CHEBI:16359,cholic acid
+Papain,E1101(ii),CHEBI:753091,papain
+Ficin,E1101(iv),CHEBI:196308,Ficin
+Glucose oxidase,E1102,CHEBI:753644,glucose oxidase
+Polydextrose,E1200,CHEBI:181906,Polydextrose
+Polyvinyl alcohol,E1203,CHEBI:755638,polyvinyl alcohol
+Pullulan,E1204,CHEBI:27941,pullulan
+Dextrin,E1400,CHEBI:28675,dextrin
+"Butane-1,3-diol",E1502,CHEBI:52683,"butane-1,3-diol"
+Castor oil,E1503,CHEBI:140618,castor oil
+Ethyl acetate,E1504,CHEBI:27750,ethyl acetate
+Triethyl citrate,E1505,CHEBI:168426,Triethyl citrate
+Ethanol,E1510,CHEBI:16236,ethanol
+diacetin,E1517,CHEBI:88156,diacetin
+triacetin,E1518,CHEBI:9661,triacetin
+Benzyl alcohol,E1519,CHEBI:17987,benzyl alcohol
+propylene glycol,E1520,CHEBI:748102,propylene glycol
+Polyethylene glycol,E1521,CHEBI:749470,polyethylene glycol
+Hydroxyethyl cellulose,E1525,CHEBI:753971,hydroxyethyl cellulose

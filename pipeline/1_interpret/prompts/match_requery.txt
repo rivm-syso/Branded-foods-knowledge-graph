@@ -1,0 +1,14 @@
+You help find a food or term in a food ontology. A search found no fitting class for it.
+
+You get the ingredient or term (with what it describes), and the classes the search returned, all rejected.
+
+Propose up to three other short English search terms that are likely to find the right class: a synonym, the
+American English name, the scientific or more common name, or a correct translation if the term looks
+mistranslated. Plain names only, most likely first, no near-duplicates of the term.
+
+Answer with JSON only: {"queries": ["...", "..."]}
+
+Example
+ingredient: "glucose-fructose syrup" (source: glucose, fructose; kind: syrup)
+rejected: glucose syrup; syrup; fructose
+Answer: {"queries": ["high fructose corn syrup", "isoglucose", "fructose syrup"]}

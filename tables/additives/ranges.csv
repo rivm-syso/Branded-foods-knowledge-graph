@@ -1,0 +1,63 @@
+id,from,to,parent,name_en
+R:100-199,100,199,,Colours
+R:100-107,100,107,R:100-199,yellows
+R:110-111,110,111,R:100-199,oranges
+R:120-129,120,129,R:100-199,reds
+R:130-139,130,139,R:100-199,blues and violets
+R:140-149,140,149,R:100-199,greens
+R:150-159,150,159,R:100-199,browns and blacks
+R:160-199,160,199,R:100-199,gold and others
+R:200-299,200,299,,Preservatives
+R:200-209,200,209,R:200-299,sorbates
+R:210-219,210,219,R:200-299,benzoates
+R:220-229,220,229,R:200-299,sulfites
+R:230-239,230,239,R:200-299,phenols and formates (methanoates)
+R:240-259,240,259,R:200-299,nitrates
+R:260-269,260,269,R:200-299,acetates (ethanoates)
+R:270-279,270,279,R:200-299,lactates
+R:280-289,280,289,R:200-299,propionates (propanoates)
+R:290-299,290,299,R:200-299,others
+R:300-399,300,399,,Antioxidants and acidity regulators
+R:300-305,300,305,R:300-399,ascorbates (vitamin C)
+R:306-309,306,309,R:300-399,Tocopherol (vitamin E)
+R:310-319,310,319,R:300-399,gallates and erythorbates
+R:320-329,320,329,R:300-399,lactates
+R:330-337,330,337,R:300-399,citrates and tartrates
+R:338-343,338,343,R:300-399,phosphates
+R:344-345,344,345,R:300-399,citrates
+R:349-359,349,359,R:300-399,malates and adipates
+R:360-369,360,369,R:300-399,succinates and fumarates
+R:370-399,370,399,R:300-399,others
+R:400-499,400,499,,"Thickeners, stabilisers and emulsifiers"
+R:400-409,400,409,R:400-499,alginates
+R:410-419,410,419,R:400-499,natural gums
+R:420-429,420,429,R:400-499,other natural agents
+R:430-439,430,439,R:400-499,polyoxyethene compounds
+R:440-449,440,449,R:400-499,natural emulsifiers
+R:450-459,450,459,R:400-499,phosphates
+R:460-469,460,469,R:400-499,cellulose compounds
+R:470-489,470,489,R:400-499,fatty acids and compounds
+R:490-499,490,499,R:400-499,others
+R:500-599,500,599,,pH regulators and anti-caking agents
+R:500-509,500,509,R:500-599,mineral acids and bases
+R:510-519,510,519,R:500-599,chlorides and sulfates
+R:520-529,520,529,R:500-599,sulfates and hydroxides
+R:530-549,530,549,R:500-599,alkali metal compounds
+R:550-559,550,559,R:500-599,silicates
+R:570-579,570,579,R:500-599,stearates and gluconates
+R:580-599,580,599,R:500-599,others
+R:600-699,600,699,,Flavour enhancers
+R:620-629,620,629,R:600-699,glutamates and guanylates
+R:630-639,630,639,R:600-699,inosinates
+R:640-649,640,649,R:600-699,others
+R:700-799,700,799,,Antibiotics
+R:700-713,700,713,R:700-799,
+R:900-999,900,999,,"Glazing agents, gases and sweeteners"
+R:900-909,900,909,R:900-999,waxes
+R:910-919,910,919,R:900-999,synthetic glazes
+R:920-929,920,929,R:900-999,improving agents
+R:930-949,930,949,R:900-999,packaging gases
+R:950-969,950,969,R:900-999,sweeteners
+R:990-999,990,999,R:900-999,foaming agents
+R:1000-1599,1000,1599,,Additional additives
+R:1100-1599,1100,1599,R:1000-1599,New chemicals that do not fall into standard classification schemes

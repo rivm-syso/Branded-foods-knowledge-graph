@@ -1,0 +1,202 @@
+facet,term,canonical,class,match
+part,oil,oil,FOODON_03310387,exact
+part,oils,oil,FOODON_03310387,exact
+part,fat,fat,FOODON_00003265,exact
+part,fats,fat,FOODON_00003265,exact
+part,flour,flour,FOODON_00004510,exact
+part,starch,starch,CHEBI_28017,exact
+part,sugar,sugar,FOODON_03420108,exact
+part,syrup,syrup,FOODON_03303225,exact
+part,extract,extract,FOODON_03420228,broader
+part,extracts,extract,FOODON_03420228,broader
+part,concentrate,concentrate,FOODON_00001866,exact
+part,concentrates,concentrate,FOODON_00001866,exact
+part,protein,protein,CHEBI_36080,exact
+part,proteins,protein,CHEBI_36080,exact
+part,fibre,fibre,CDNO_0000005,exact
+part,fibres,fibre,CDNO_0000005,exact
+part,fiber,fibre,CDNO_0000005,exact
+part,fibers,fibre,CDNO_0000005,exact
+part,juice,juice,FOODON_03315552,exact
+part,juices,juice,FOODON_03315552,exact
+part,meat,meat,FOODON_00002671,exact
+part,milk,milk,,
+part,whey,whey,FOODON_03420244,exact
+part,butter,butter,FOODON_03310351,exact
+part,lecithin,lecithin,CHEBI_61995,exact
+part,lecithins,lecithin,CHEBI_61995,exact
+part,gelatine,gelatine,CHEBI_5291,exact
+part,gelatin,gelatine,CHEBI_5291,exact
+part,gluten,gluten,FOODON_03420177,exact
+part,egg,egg,FOODON_02010002,exact
+part,eggs,egg,FOODON_02010002,exact
+part,egg white,egg white,FOODON_02020001,exact
+part,egg yolk,egg yolk,FOODON_02010009,exact
+part,yolk,egg yolk,FOODON_02010009,exact
+part,seed,seed,FOODON_00005762,exact
+part,seeds,seed,FOODON_00005762,exact
+part,peel,peel,FOODON_00004459,exact
+part,root,root,FOODON_00005774,exact
+part,leaf,leaf,FOODON_00005757,exact
+part,leaves,leaf,FOODON_00005757,exact
+part,bran,bran,FOODON_03301118,exact
+part,germ,germ,FOODON_03420182,exact
+part,pulp,pulp,FOODON_00005819,exact
+part,malt,malt,FOODON_00005788,exact
+part,grits,grits,FOODON_00003058,exact
+part,liver,liver,FOODON_00002819,exact
+part,fillet,fillet,FOODON_02010016,exact
+part,belly,belly,FOODON_03530063,exact
+part,powder,powder,FOODON_00002976,exact
+part,puree,puree,FOODON_03000668,exact
+state,powder,powder,FOODON_03000673,exact
+state,powders,powder,FOODON_03000673,exact
+state,powdered,powder,FOODON_03000673,exact
+state,ground,ground,FOODON_03430136,exact
+state,puree,puree,,
+state,pureed,puree,,
+state,paste,paste,,
+state,flakes,flakes,,
+state,flake,flakes,,
+state,pieces,pieces,FOODON_03430152,exact
+state,cubes,cubes,FOODON_03000680,exact
+state,diced,cubes,FOODON_03000680,exact
+state,slices,slices,FOODON_03430137,exact
+state,sliced,slices,FOODON_03430137,exact
+state,grated,grated,FOODON_03000682,exact
+state,strips,strips,,
+state,chopped,chopped,,
+state,crushed,crushed,,
+state,broken,broken,,
+state,shavings,shavings,,
+state,granules,granules,,
+state,granulate,granules,,
+state,granulated,granules,,
+state,crystal,crystals,,
+state,crystals,crystals,,
+state,liquid,liquid,PATO_0001548,exact
+state,condensed,condensed,,
+state,concentrate,concentrate,,
+state,instant,instant,,
+state,carbonated,carbonated,,
+state,dried,dried,FOODON_00004723,exact
+state,dry,dried,FOODON_00004723,exact
+process,concentrated,concentrated,FOODON_03460138,broader
+process,condensed,condensed,FOODON_03460138,broader
+process,modified,modified,FOODON_03460141,exact
+process,dried,dried,FOODON_03000614,exact
+process,dehydrated,dehydrated,FOODON_03000617,exact
+process,sun-dried,sun-dried,FOODON_03470170,exact
+process,freeze-dried,freeze-dried,FOODON_03470130,exact
+process,hydrolysed,hydrolysed,FOODON_03460277,exact
+process,hydrolyzed,hydrolysed,FOODON_03460277,exact
+process,made from concentrate,made from concentrate,FOODON_03460259,exact
+process,from concentrate,made from concentrate,FOODON_03460259,exact
+process,rehydrated,rehydrated,FOODON_03460259,exact
+process,pasteurized,pasteurised,FOODON_03000504,exact
+process,pasteurised,pasteurised,FOODON_03000504,exact
+process,fermented,fermented,FOODON_00001304,exact
+process,hydrogenated,hydrogenated,FOODON_03460174,exact
+process,hardened,hydrogenated,FOODON_03460174,exact
+process,partially hydrogenated,partially hydrogenated,FOODON_03460174,broader
+process,fully hydrogenated,fully hydrogenated,FOODON_03460174,broader
+process,unhydrogenated,unhydrogenated,,
+process,roasted,roasted,FOODON_03000566,exact
+process,cooked,cooked,FOODON_03000548,exact
+process,precooked,precooked,FOODON_03000548,broader
+process,fried,fried,FOODON_03450024,exact
+process,grilled,grilled,FOODON_03000562,exact
+process,smoked,smoked,FOODON_03470106,exact
+process,puffed,puffed,FOODON_03460268,exact
+process,candied,candied,FOODON_03460182,exact
+process,extruded,extruded,FOODON_03460352,exact
+process,ground,ground,FOODON_00004533,exact
+process,hulled,hulled,FOODON_00002721,exact
+process,mechanically separated,mechanically separated,FOODON_03460238,broader
+process,isolated,isolated,FOODON_03460238,broader
+process,inverted,inverted,,
+process,malted,malted,,
+process,malt,malted,,
+process,caramelised,caramelised,,
+process,caramelized,caramelised,,
+process,burnt,burnt,,
+process,browned,burnt,,
+process,buffered,buffered,,
+process,esterified,esterified,,
+process,refined,refined,,
+process,pre-gelatinized,pregelatinised,,
+process,pregelatinized,pregelatinised,,
+process,pre-gelatinised,pregelatinised,,
+process,inactivated,inactivated,,
+process,inactive,inactivated,,
+process,sweetened,sweetened,,
+quality,natural,natural,,
+quality,skimmed,skimmed,,
+quality,semi-skimmed,semi-skimmed,,
+quality,full-fat,full-fat,,
+quality,low-fat,low-fat,,
+quality,fat-reduced,low-fat,,
+quality,whole grain,whole grain,,
+quality,wholegrain,whole grain,,
+quality,iodized,iodised,,
+quality,iodised,iodised,,
+quality,vegetarian,vegetarian,,
+quality,gluten-free,gluten-free,,
+quality,lactose-free,lactose-free,,
+quality,extra virgin,extra virgin,,
+quality,anhydrous,anhydrous,,
+quality,dark,dark,,
+quality,sweet,sweet,,
+quality,durum,durum,,
+quality,white,white,PATO_0000323,exact
+quality,red,red,PATO_0000322,exact
+quality,black,black,PATO_0000317,exact
+quality,green,green,PATO_0000320,exact
+quality,brown,brown,PATO_0000952,exact
+quality,yellow,yellow,PATO_0000324,exact
+quality,pink,pink,PATO_0000954,exact
+quality,raw,raw,FOODON_00004348,exact
+quality,fresh,fresh,FOODON_00004722,exact
+production,free-range,free-range,FOODON_03530292,exact
+production,free range,free-range,FOODON_03530292,exact
+production,organic,organic,FOODON_03510128,exact
+production,organic farming,organic,FOODON_03510128,exact
+production,organic origin,organic,FOODON_03510128,exact
+production,organic cultivation,organic,FOODON_03510128,exact
+production,controlled organic cultivation,organic,FOODON_03510128,exact
+production,controlled organic origin,organic,FOODON_03510128,exact
+production,from organic farming,organic,FOODON_03510128,exact
+production,better life quality mark 1 star,beter leven 1 ster,,
+production,beter leven quality mark 1 star,beter leven 1 ster,,
+production,better life 1 star,beter leven 1 ster,,
+production,beter leven 1 star,beter leven 1 ster,,
+production,1 star better life,beter leven 1 ster,,
+production,better life quality mark 2 stars,beter leven 2 sterren,,
+production,beter leven quality mark 2 stars,beter leven 2 sterren,,
+production,better life 2 stars,beter leven 2 sterren,,
+production,beter leven 2 stars,beter leven 2 sterren,,
+production,better life quality mark 3 stars,beter leven 3 sterren,,
+production,beter leven quality mark 3 stars,beter leven 3 sterren,,
+production,better life 3 stars,beter leven 3 sterren,,
+production,beter leven 3 stars,beter leven 3 sterren,,
+production,rainforest alliance certified,rainforest alliance,,
+production,rainforest alliance certifiedtm,rainforest alliance,,
+production,rainforest alliance,rainforest alliance,,
+production,fairtrade,fairtrade,,
+production,fair trade,fairtrade,,
+production,utz certified,utz,,
+production,utz,utz,,
+production,asc-certified,asc,,
+production,asc certified,asc,,
+production,asc standard,asc,,
+production,asc,asc,,
+production,"asc standard for responsibly farmed fish, crustaceans and molluscs",asc,,
+production,msc certified,msc,,
+production,msc-certified,msc,,
+production,msc,msc,,
+production,msc certified sustainable fishery,msc,,
+production,independently certified according to the msc standard,msc,,
+production,independently certified according to the msc standard for a well managed and sustainable fishery,msc,,
+production,farmed,farmed,,
+production,aquaculture product,farmed,,
+production,pasture milk,pasture milk,,

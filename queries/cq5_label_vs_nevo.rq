@@ -1,0 +1,21 @@
+# CQ5. How do the labels of products that are NEVO food F (here green pesto, nevo:2178) compare with NEVO's values?
+# Products named as F (bfkg:nevoFoodByName: the product's name has the words of F's Dutch name). Per label nutrient:
+# NEVO's value, reached through the NEVO component each GS1 label property is mapped to (bfkg:nevoComponent), and the
+# products' mean, minimum and maximum. Labels give 100 g or 100 ml as sold, or as prepared; NEVO 100 g edible part
+# (100 ml for drinks). For another food, replace nevo:2178 (twice); cq5_by_ingredient.rq finds products by what they
+# are made of instead.
+PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX nevo:   <https://w3id.org/brandedfoodskg/nevo/>
+PREFIX gs1:    <https://ref.gs1.org/voc/>
+
+SELECT ?nutrient ?nevoValue (COUNT(DISTINCT ?product) AS ?products)
+       (ROUND(AVG(?value) * 10) / 10 AS ?mean) (MIN(?value) AS ?min) (MAX(?value) AS ?max)
+WHERE {
+  ?product bfkg:nevoFoodByName nevo:2178 .
+  ?label bfkg:nevoComponent ?component .                             # gs1:fatPerNutrientBasis -> nevocomp:FAT
+  ?product ?label ?l . ?l gs1:value ?value .
+  nevo:2178 ?component ?n . ?n gs1:value ?nevoValue .
+  BIND(STRBEFORE(STRAFTER(STR(?label), "voc/"), "PerNutrientBasis") AS ?nutrient)
+}
+GROUP BY ?nutrient ?nevoValue
+ORDER BY ?nutrient

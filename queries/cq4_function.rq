@@ -1,0 +1,21 @@
+# CQ4 (function). Which products contain an additive with function F (here emulsifier, or a narrower function)? The
+# occurrences that serve the function on the label (in an "emulgator:" slot, or with the word next to them), by what
+# they are: an E-number class, a ChEBI or FoodOn class, or a minted class; with the occurrences and products of each.
+PREFIX bfkg:     <https://w3id.org/brandedfoodskg/vocab#>
+PREFIX function: <https://w3id.org/brandedfoodskg/function/>
+PREFIX FOODON:   <http://purl.obolibrary.org/obo/FOODON_>
+PREFIX gs1:      <https://ref.gs1.org/voc/>
+PREFIX rdfs:     <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:     <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?type (SAMPLE(?label) AS ?typeLabel) (COUNT(DISTINCT ?occ) AS ?occurrences) (COUNT(DISTINCT ?product) AS ?products)
+WHERE {
+  ?f skos:broader* function:emulsifier . ?occ bfkg:hasFunction ?f ; a ?type .
+  FILTER(?type != bfkg:IngredientOccurrence)
+  ?product FOODON:00002420+ ?occ .                           # has ingredient, at any depth
+  FILTER EXISTS { ?product a gs1:FoodBeverageTobaccoProduct }   # not a NEVO recipe; as a pattern it is far slower
+  OPTIONAL { ?type skos:prefLabel|rdfs:label ?label FILTER(lang(?label) IN ("en", "")) }
+}
+GROUP BY ?type
+ORDER BY DESC(?occurrences)
+LIMIT 25

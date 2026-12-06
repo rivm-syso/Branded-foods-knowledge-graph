@@ -1,0 +1,130 @@
+# BrandedFoodsKG vocabulary: the classes and properties of our own (prefix bfkg:).
+# Generated graphs embed this file as the named graph bfgraph:vocabulary (pipeline/4_build/lookups.py).
+
+@prefix bfkg:    <https://w3id.org/brandedfoodskg/vocab#> .
+@prefix bfgraph: <https://w3id.org/brandedfoodskg/graph/> .
+@prefix nevocomp: <https://w3id.org/brandedfoodskg/nevo/component/> .
+@prefix gs1:     <https://ref.gs1.org/voc/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix FOODON: <http://purl.obolibrary.org/obo/FOODON_> .
+@prefix RO: <http://purl.obolibrary.org/obo/RO_> .
+
+<https://w3id.org/brandedfoodskg/vocab> a owl:Ontology ;
+    dcterms:title "BrandedFoodsKG vocabulary"@en ;
+    dcterms:description "The classes and properties of BrandedFoodsKG, a knowledge graph of the ingredient declarations and label nutrition of Dutch branded food products (LEDA), linked to FoodOn and ChEBI, with the Dutch food composition table NEVO. Where a standard vocabulary has the term (FoodOn, RO, the GS1 Web Vocabulary, SKOS, QUDT), the graph uses it; this file declares the rest."@en ;
+    vann:preferredNamespacePrefix "bfkg" ;
+    vann:preferredNamespaceUri "https://w3id.org/brandedfoodskg/vocab#" ;
+    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://w3id.org/brandedfoodskg/vocab/0.1.0> ;
+    dcterms:license <http://publications.europa.eu/resource/authority/licence/EUPL_1_2> ;
+    dcterms:modified "2026-12-04"^^xsd:date .
+
+gs1:FoodBeverageTobaccoProduct skos:closeMatch FOODON:00001002 .     # the one product class
+bfkg:allergenMark a owl:ObjectProperty ; rdfs:label "allergen mark"@en ;
+    rdfs:comment "An ingredient the label marks as (containing) an EU-14 allergen, by emphasis or a contains-note. The value is a GS1 allergen code; its FoodOn allergen class is in bfgraph:gs1. Summed up per product in gs1:hasAllergen (CONTAINS); a precautionary 'may contain' is stated only there (MAY_CONTAIN)."@en .
+bfkg:certification a owl:ObjectProperty ; rdfs:label "certification"@en ;
+    rdfs:comment "A quality label the label gives this ingredient or the product (Beter Leven, Fairtrade, MSC). The value is GS1's PackagingMarkedLabelAccreditationCode, or a minted value where GS1 has none."@en .
+bfkg:IngredientOccurrence a owl:Class ; rdfs:label "ingredient occurrence"@en ; rdfs:subClassOf FOODON:00002403 ;
+    rdfs:comment "One ingredient as declared in one product: the portion of that food in the product. Linked to its parent by FoodOn's has ingredient (FOODON:00002420)."@en .
+bfkg:FunctionSlot a owl:Class ; rdfs:label "function slot"@en ; rdfs:subClassOf FOODON:00002403 ;
+    rdfs:comment "A function word with its members on a label, e.g. 'emulgator: E322/E476'."@en .
+bfkg:NevoFood a owl:Class ; rdfs:label "NEVO food"@en ; rdfs:subClassOf FOODON:00001002 ;
+    rdfs:comment "A food of the Dutch food composition table NEVO, identified by its NEVO code: a generic food with its typical composition per 100 g edible part (or 100 ml). Like a product, an individual with nutrient values and, for a recipe, ingredients."@en .
+bfkg:nevoFood a owl:ObjectProperty ; rdfs:label "NEVO food"@en ; rdfs:range bfkg:NevoFood ;
+    rdfs:comment "The NEVO food a product or an ingredient of a NEVO recipe is classified as: a classification, never identity or subclass."@en .
+bfkg:nevoFoodByName a owl:ObjectProperty ; rdfs:label "NEVO food by name"@en ; rdfs:subPropertyOf bfkg:nevoFood ;
+    rdfs:domain gs1:FoodBeverageTobaccoProduct ;
+    rdfs:comment "The NEVO food whose Dutch name has the words of the product's name, in any order, case and punctuation aside ('Halfvolle melk': Melk halfvolle), when exactly one food does."@en .
+bfkg:nevoCode a owl:DatatypeProperty ; rdfs:label "NEVO code"@en .
+bfkg:nevoRemark a owl:DatatypeProperty ; rdfs:label "NEVO remark"@en ; rdfs:comment "NEVO's remark on a food (Opmerking), as published."@en .
+bfkg:nutrientBasisQuantity a owl:ObjectProperty ; rdfs:label "nutrient basis quantity"@en ; skos:closeMatch gs1:nutrientBasisQuantity ;
+    rdfs:comment "The amount of food the nutrient values of a NEVO food are for: 100 g of the edible part (canned foods drained), or 100 ml. GS1's property, whose domain is the trade item, for a NEVO food."@en .
+bfkg:nevoValue a owl:ObjectProperty ; rdfs:label "NEVO value"@en ; rdfs:domain bfkg:NevoFood ;
+    rdfs:comment "A nutrient value of a NEVO food, [ gs1:value ; gs1:unitCode ; dcterms:source ], as a product's label values are. Each NEVO component is a subproperty (nevocomp:PROT, nevocomp:F18_2CN6), declared in bfgraph:nevo with NEVO's names, unit and groups and our mappings."@en .
+bfkg:nevoUnit a owl:AnnotationProperty ; rdfs:label "NEVO unit"@en ; rdfs:comment "The unit NEVO publishes a component in, as written there."@en .
+bfkg:nevoGroup a owl:AnnotationProperty ; rdfs:label "NEVO group"@en ; rdfs:comment "A NEVO component group the component is listed in."@en .
+bfkg:NevoComponentGroup a owl:Class ; rdfs:label "NEVO component group"@en ; rdfs:comment "A group of NEVO's component list ('Vitamine D', 'Verzadigde vetzuren')."@en .
+bfkg:nevoBreakdownOf a owl:AnnotationProperty ; rdfs:label "NEVO breakdown of"@en ;
+    rdfs:comment "The NEVO component a component's group is named after: PROTPL and PROTAN, in 'Eiwit totaal', break down PROT. NEVO's presentation hierarchy (minerals under ash), not a subproperty: a PROTPL value is not a PROT value."@en .
+bfkg:measuredQuality a owl:AnnotationProperty ; rdfs:label "measured quality"@en ;
+    rdfs:comment "On a NEVO component: the CDNO concentration class its values measure, exactly."@en .
+bfkg:broaderQuality a owl:AnnotationProperty ; rdfs:label "broader quality"@en ;
+    rdfs:comment "On a NEVO component: the closest CDNO concentration class where CDNO has no exact one; the component measures something narrower."@en .
+bfkg:measuredSubstance a owl:AnnotationProperty ; rdfs:label "measured substance"@en ;
+    rdfs:comment "On a NEVO component: the ChEBI (or CDNO) class of what it measures, where that is exactly one class."@en .
+bfkg:nevoComponent a owl:AnnotationProperty ; rdfs:label "NEVO component"@en ;
+    rdfs:comment "On a GS1 label nutrient property: the NEVO component property for the same nutrient, the join of product labels and NEVO."@en .
+bfkg:nevoSourceCode a owl:DatatypeProperty ; rdfs:label "NEVO source code"@en ; rdfs:comment "NEVO's source code of a value (REF.nnnn: literature and analyses; MI...: calculations, copies and recipes); with the reference text as dcterms:bibliographicCitation, both as published."@en .
+bfkg:trace a owl:DatatypeProperty ; rdfs:label "trace"@en ; rdfs:comment "True for a NEVO value too low to quantify; NEVO gives it as 0 (TR)."@en .
+bfkg:fortified a owl:DatatypeProperty ; rdfs:label "fortified"@en ; rdfs:comment "True for a NEVO value that includes nutrient added by the manufacturer (+)."@en .
+bfkg:NevoRecipeAmount a owl:NamedIndividual ; rdfs:label "NEVO recipe amount"@en ; rdfs:comment "A quantity kind: the relative amount of an ingredient in a NEVO recipe, % by weight."@en .
+bfkg:source a owl:ObjectProperty ; rdfs:label "source"@en ; rdfs:subPropertyOf RO:0001000 ;
+    rdfs:comment "What the food is made from (facet 'source')."@en .
+bfkg:part a owl:ObjectProperty ; rdfs:label "part"@en ;
+    rdfs:comment "The part or fraction taken from the source: oil, juice, protein (facet 'part'). A minted class without a broader class or a kind is a subclass of its part."@en .
+bfkg:kind a owl:ObjectProperty ; rdfs:label "kind"@en ;
+    rdfs:comment "The kind of food or substance where source and part do not say it (facet 'kind'). A minted class is a subclass of the class the name judge found broader, else of its kind."@en .
+bfkg:state a owl:ObjectProperty ; rdfs:label "state"@en ; rdfs:subPropertyOf RO:0000086 .
+bfkg:quality a owl:ObjectProperty ; rdfs:label "quality"@en ; rdfs:subPropertyOf RO:0000086 .
+bfkg:process a owl:ObjectProperty ; rdfs:label "process"@en ; rdfs:subPropertyOf RO:0002353 .
+bfkg:production a owl:ObjectProperty ; rdfs:label "production"@en ;
+    rdfs:comment "How this ingredient was produced, as the label says (facet 'production'): free-range, organic. On the occurrence, not on its class. Quality labels are bfkg:certification."@en .
+bfkg:unmatched a owl:DatatypeProperty ; rdfs:label "unmatched"@en ;
+    rdfs:comment "True for an ingredient with neither a class nor a description to mint one from."@en .
+bfkg:ledaId a owl:DatatypeProperty ; rdfs:label "LEDA id"@en ; rdfs:comment "The product's id in LEDA (PDT_ID_PRODUCTNIVEAU)."@en .
+bfkg:category a owl:ObjectProperty ; rdfs:label "category"@en ; rdfs:comment "The NEVO food group of a NEVO food, a skos:Concept in bfgraph:nevo."@en .
+bfkg:declaredText a owl:DatatypeProperty ; rdfs:label "declared text"@en ; rdfs:comment "The ingredient's words as the label writes them, verbatim (a span of gs1:ingredientStatement)."@en .
+bfkg:position a owl:DatatypeProperty ; rdfs:label "position"@en ; rdfs:comment "The order among the occurrence's sibling occurrences on the label, from 1 to n at every level. The occurrence IRI keeps the tree path, so a path can skip a number where the parse folded a detail into the parent ('VIS' in 'haring (VIS) (haring, zout)') or a row was a statement, not an ingredient."@en .
+bfkg:footnoteMarker a owl:DatatypeProperty ; rdfs:label "footnote marker"@en ; rdfs:comment "A footnote mark written after the ingredient's words (*, ¹, °)."@en .
+bfkg:declaredQuantity a owl:ObjectProperty ; rdfs:label "declared quantity"@en ;
+    rdfs:comment "The amount the label declares for the ingredient: [ bfkg:quantityText (verbatim) ; bfkg:value ; bfkg:comparator ; bfkg:unit ; bfkg:quantityKind ]. A nested % is kept as written, relative to its parent or absolute; bfgraph:shares reads it."@en .
+bfkg:quantityText a owl:DatatypeProperty ; rdfs:label "quantity text"@en ; rdfs:comment "A declared amount as written on the label."@en .
+bfkg:value a owl:DatatypeProperty ; rdfs:label "value"@en ; rdfs:comment "A number: a declared amount, or a share of the product (in %)."@en .
+bfkg:unit a owl:ObjectProperty ; rdfs:label "unit"@en ; rdfs:comment "The unit of a declared amount (QUDT)."@en .
+bfkg:comparator a owl:ObjectProperty ; rdfs:label "comparator"@en ; rdfs:comment "How the declared value bounds the amount: bfkg:LessThan, bfkg:AtMost, bfkg:AtLeast, bfkg:GreaterThan, bfkg:Approximately."@en .
+bfkg:quantityKind a owl:ObjectProperty ; rdfs:label "quantity kind"@en ; rdfs:comment "What a declared amount is: bfkg:QUID (Reg. 1169/2011 art. 22) or bfkg:NevoRecipeAmount."@en .
+bfkg:QUID a owl:NamedIndividual ; rdfs:label "QUID"@en ; rdfs:comment "A quantity kind: the quantitative ingredient declaration of Reg. 1169/2011 art. 22, % by weight."@en .
+bfkg:LessThan a owl:NamedIndividual ; rdfs:label "less than"@en ; rdfs:comment "A comparator: the amount is below the declared value ('<5%', 'minder dan')."@en .
+bfkg:AtMost a owl:NamedIndividual ; rdfs:label "at most"@en ; rdfs:comment "A comparator: the amount is at most the declared value ('max. 2%', 'maximaal')."@en .
+bfkg:AtLeast a owl:NamedIndividual ; rdfs:label "at least"@en ; rdfs:comment "A comparator: the amount is at least the declared value ('min. 30%', 'ten minste')."@en .
+bfkg:GreaterThan a owl:NamedIndividual ; rdfs:label "greater than"@en ; rdfs:comment "A comparator: the amount is above the declared value ('>50%', 'meer dan')."@en .
+bfkg:Approximately a owl:NamedIndividual ; rdfs:label "approximately"@en ; rdfs:comment "A comparator: the amount is about the declared value ('ca. 10%', 'circa')."@en .
+bfkg:estimatedShareOfProduct a owl:ObjectProperty ; rdfs:label "estimated share of product"@en ;
+    rdfs:comment "The occurrence's share of the whole product in %, computed from the declared % (bfgraph:shares): [ bfkg:value ; bfkg:method ], or [ bfkg:lowerBound ; bfkg:upperBound ; bfkg:method ] where the declared basis is unclear."@en .
+bfkg:method a owl:ObjectProperty ; rdfs:label "method"@en ; rdfs:comment "How a share was computed."@en .
+bfkg:lowerBound a owl:DatatypeProperty ; rdfs:label "lower bound"@en ; rdfs:comment "The lowest share the declared % allows (the relative reading)."@en .
+bfkg:upperBound a owl:DatatypeProperty ; rdfs:label "upper bound"@en ; rdfs:comment "The highest share the declared % allows (the absolute reading, at most the parent's share)."@en .
+bfkg:DeclaredTopLevel a owl:NamedIndividual ; rdfs:label "declared top level"@en ; rdfs:comment "A share method: a top-level declared % is the share."@en .
+bfkg:DeclaredRelativeTimesParent a owl:NamedIndividual ; rdfs:label "declared relative times parent"@en ;
+    rdfs:comment "A share method: a nested % read as relative to the parent (% × parent's share), because the declared siblings sum to 100 or one of them exceeds the parent's share."@en .
+bfkg:DeclaredAbsolute a owl:NamedIndividual ; rdfs:label "declared absolute"@en ;
+    rdfs:comment "A share method: a nested % read as a share of the whole product, because every sibling is declared and they sum to the parent's share."@en .
+bfkg:DeclaredBasisUnclear a owl:NamedIndividual ; rdfs:label "declared basis unclear"@en ; rdfs:comment "A share method: the declared numbers do not decide relative or absolute; the share is the interval between the two readings."@en .
+bfkg:declaredCode a owl:ObjectProperty ; rdfs:label "declared code"@en ; rdfs:comment "An E-number as the label writes it next to the ingredient (enumber:); only when written."@en .
+bfkg:declaredFunction a owl:ObjectProperty ; rdfs:label "declared function"@en ; rdfs:comment "The technological function a function slot declares (function:): 'emulgator' in 'emulgator: E322'."@en .
+bfkg:hasFunction a owl:ObjectProperty ; rdfs:label "has function"@en ; rdfs:comment "The function an ingredient serves on this label (function:), its own or its slot's; not what its substance is permitted to do (bfkg:permittedFunction)."@en .
+bfkg:functionText a owl:DatatypeProperty ; rdfs:label "function text"@en ; rdfs:comment "A function word our tables do not resolve, as written."@en .
+bfkg:coversSubstance a owl:AnnotationProperty ; rdfs:label "covers substance"@en ;
+    rdfs:comment "On an E-number class: the ChEBI class of a substance the code stands for, one per substance where a code covers several (E471: mono- and diglycerides)."@en .
+bfkg:permittedFunction a owl:AnnotationProperty ; rdfs:label "permitted function"@en ;
+    rdfs:comment "On an E-number class: a technological function the additive serves, from Reg. 1333/2008 and the E-number lists. Regulatory, not what it does in a given product (bfkg:hasFunction)."@en .
+bfkg:derivedFromText a owl:AnnotationProperty ; rdfs:label "derived from text"@en ; rdfs:comment "On an E-number class: the material the additive is obtained from, as the source names it (turmeric, beetroot, bees); absent where the source does not say."@en .
+bfkg:sameSubstanceAs a owl:AnnotationProperty ; rdfs:label "same substance as"@en ; rdfs:comment "Between two E-number classes that list the same substance under two codes (E428 and E441, gelatin)."@en .
+bfkg:inRange a owl:AnnotationProperty ; rdfs:label "in range"@en ; rdfs:comment "On an E-number class: the numeric range or subrange of the E-number list it falls in (100–199 colours), a skos:Concept. Navigation only: the numbering is not a classification, so nothing is inherited from a range."@en .
+bfkg:groupKind a owl:AnnotationProperty ; rdfs:label "group kind"@en ; rdfs:comment "On an additive group class: eu_part_c (a named group of Reg. 1333/2008 Annex II Part C), annex_i_class (modified starches, a functional class defined by chemical treatment) or code_family (what a bare code means: E150 is one or more of E150a–d). Its members are its subclasses."@en .
+bfkg:narrowerLabel a owl:AnnotationProperty ; rdfs:label "narrower label"@en ;
+    rdfs:comment "A name of something narrower that the label may use for an E-number class (glyceryl monostearate for E471)."@en .
+bfkg:relatedLabel a owl:AnnotationProperty ; rdfs:label "related label"@en ; rdfs:comment "A related name that may stand for an E-number class on a label, though it is not a name of it."@en .
+bfkg:facet a owl:AnnotationProperty ; rdfs:label "facet"@en ; rdfs:comment "On a minted facet value class (facet:): the facet it is a value of (source, part, kind, state, quality, process, production)."@en .
+bfkg:allergenMarkText a owl:DatatypeProperty ; rdfs:label "allergen mark text"@en ; rdfs:comment "An emphasised allergen word that our allergen classes do not resolve to a GS1 allergen code, as written."@en .
+bfkg:memberSeparator a owl:DatatypeProperty ; rdfs:label "member separator"@en ; rdfs:comment "The separator the label writes between the members of a row with several codes ('/' in 'E202/E211')."@en .
+bfkg:note a owl:DatatypeProperty ; rdfs:label "note"@en ; rdfs:comment "A statement of the label that is not an ingredient: a may-contain sentence, a footnote, a storage remark."@en .
+bfkg:incompleteStatement a owl:DatatypeProperty ; rdfs:label "incomplete statement"@en ; rdfs:comment "True on a product whose ingredient statement leaves out its main ingredient, read conservatively: the top level is one function slot or additive and the list declares a share under 90% ('anti klontermiddel: aardappelzetmeel (2%)' for a Gouda), or it is only slots, additives and minor foods among which a culture, rennet or enzyme ('zout, zuursel, stremsel, conserveermiddel (E251)' for a cheese); and the list does not name the product (salt, water or an additive sold as such list only themselves). The statement is kept as the label gives it; skip such products where the list must account for the whole product."@en .
+bfkg:mayContainText a owl:DatatypeProperty ; rdfs:label "may contain text"@en ; rdfs:comment "A may-contain word our allergen classes do not resolve, as written."@en .
+bfkg:productionText a owl:DatatypeProperty ; rdfs:label "production text"@en ; rdfs:comment "A production remark as written (biologisch, scharrel); resolved ones are also bfkg:production."@en .
+bfkg:originText a owl:DatatypeProperty ; rdfs:label "origin text"@en ; rdfs:comment "An origin remark as written (uit Nederland)."@en .
