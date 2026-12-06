@@ -5,21 +5,24 @@
 
 # BrandedFoodsKG
 
-A knowledge graph of the ingredient declarations and label nutrition of Dutch branded food products (LEDA), linked to
-FoodOn and ChEBI, together with the Dutch food composition table NEVO.
+A knowledge graph of the ingredient declarations and label nutrition of Dutch branded food products (LEDA), and the Dutch food composition table NEVO.
 
-Each product's ingredient list is kept as written on the label and as an ordered, nested tree of ingredient
-occurrences. Every occurrence keeps its verbatim text, position and declared percentage, and is typed with a FoodOn or
-ChEBI class, or with a class we mint where they have none. E-numbers, additive functions, allergens and quality labels
-link to controlled codes (EU Regulation 1333/2008, the GS1 Web Vocabulary). All of NEVO 2025 is included, with its
-nutrient values and recipes, its components mapped to CDNO and ChEBI and its commodity foods to FoodOn; products named
-as a NEVO food are linked to it, and the label nutrients to NEVO's components, so labels and NEVO compare. Of LEDA, the
-graph holds each product's id, name, ingredient declaration and label nutrients.
+It contains information about **food products** and **generic foods**. The product information comes from the LEDA, the generic foods information from the NEVO.
+
+For a **food product** there's:
+- its ingredients split up, matched to ontology classes, with position information, declared amount if available
+- for additive ingredients links between E-numbers, chemical names of additives, and function information
+- its declared nutritional info: energy, carbohydrates, sugars, fats, saturated fats, salt, protein
+- for a small number a link to a generic food corresponding to it
+
+For **generic foods** there's
+- nutrient values and recipes,
+- its components mapped to CDNO and ChEBI and its commodity foods to FoodOn;
 
 | | |
 |---|---|
 | Products | 106,212 |
-| Ingredient occurrences | 1.73 million, at every nesting level |
+| Ingredient occurrences | 1.73 million |
 | NEVO 2025/9.0 | 2,328 foods, 260,400 nutrient values, 695 recipes |
 | Triples | 15.4 million, in 11 named graphs |
 
@@ -36,17 +39,15 @@ The raw input and the knowledge graph are published together on Zenodo; unpacked
   `KOOLHYDRATEN_G`, `MONOENDISACCHARIDEN_G`, `EIWITTOTAAL_G`, `ZOUT_G`), their basis `VOEDINGSWAARDE_PER` (per 100g,
   per 100ml, onbekend) and state `CPV_BEREID_ONBEREID` (OBR unprepared, BER prepared, ONB unknown; given for 30,871
   products). Nothing else of LEDA.
-- **The knowledge graph**, `data/release/brandedfoodskg.nq.gz`: all eleven named graphs as N-Quads, which load into
-  any triple store (GraphDB, Jena, Virtuoso, Oxigraph, rdflib), with the vocabulary `brandedfoodskg.ttl` (as in
-  [ontology/](ontology/brandedfoodskg.ttl)). It is what `queries/` runs on.
+- **The knowledge graph**, `data/release/brandedfoodskg.nq.gz`: eleven named graphs as N-Quads, with the vocabulary `brandedfoodskg.ttl` (as in
+  [ontology/](ontology/brandedfoodskg.ttl)). Example queries are provided.
 
 From the raw input to the graph, the pipeline also reads, in `data/source/`: `ontologies/foodon.owl` (FoodOn release
 [2026-09-20](http://purl.obolibrary.org/obo/foodon/releases/2026-09-20/foodon.owl)),
 `ontologies/chebi_release256_2026-10-06.obo.gz` (ChEBI release 256), `ontologies/gs1Voc.ttl` (the GS1 Web Vocabulary
 v1.16), and NEVO-online 2025/9.0 in `nevo/NEVO2025_v9.0/`, which the `nevo` graph republishes as a knowledge graph;
 NEVO's source files can be downloaded from
-[RIVM](https://www.rivm.nl/en/dutch-food-composition-database/use-of-nevo-online/request-dataset). The parsed
-declarations and the LLM output the published graph was built from are available on request.
+[RIVM](https://www.rivm.nl/en/dutch-food-composition-database/use-of-nevo-online/request-dataset). 
 
 ## Pipeline
 
@@ -58,10 +59,10 @@ data/source/        LEDA extract (the raw input), ingredient trees, NEVO 2025, F
    │  1 interpret   pipeline/1_interpret   two LLM passes over each tree (tag, facets), then FoodOn/ChEBI matching
    ▼                                       by local search and LLM judges
 data/interpreted/   the LLM output
-   │  2 curate      pipeline/2_curate      the curation step: the reviewed corrections in corrections/ in place of
-   ▼                                       the LLM's decisions
+   │  2 curate      pipeline/2_curate      fixes systematic errors in LLM output
+   ▼                                       
 data/curated/
-   │  3 build       pipeline/3_build       the graphs, one N-Quads file per named graph; no LLM, deterministic
+   │  3 build       pipeline/3_build       deterministic build step
    ▼
 data/kg/
    │  4 release     pipeline/4_release     the graphs in one gzipped N-Quads file
@@ -69,7 +70,7 @@ data/kg/
 data/release/       the knowledge graph
 ```
 
-The LLM of stages 0 and 1 is Gemma 4 31B (`google/gemma-4-31b-it` at a fixed revision, run locally with vLLM in FP8,
+The LLM used is Gemma 4 31B (`google/gemma-4-31b-it`, run locally with vLLM in FP8,
 temperature 0, its output constrained to JSON; `pipeline/gemma.py`). The prompts are in `pipeline/0_extract/parse.py`
 and `pipeline/1_interpret/prompts/`.
 
@@ -78,13 +79,6 @@ uv run pipeline/run_all.py --from parse     # stages 0 to 3 from data/source/led
 uv run pipeline/run_all.py                  # stages 2 and 3 from the LLM output in data/interpreted/, about 10 minutes
 uv run pipeline/4_release/release.py        # data/release/
 ```
-
-`run_all.py` takes product ids to build only those products, `--from <step>` to start at another step, and `--out`
-for another folder than `data/kg/`. From the same LLM output, a rerun gives byte-identical files, the release
-included; the LLM steps give comparable, not identical, output on other hardware. Python 3.14;
-[uv](https://docs.astral.sh/uv/) runs every script with the libraries it declares inline (the build `pyoxigraph`,
-stages 0 and 1 `vllm`, `pydantic` and `pandas`). `sample.py` and `extract.py` show how the raw input was drawn from
-LEDA; they need the LEDA export, which is not public.
 
 | Stage | Step | Reads | Writes |
 |---|---|---|---|
