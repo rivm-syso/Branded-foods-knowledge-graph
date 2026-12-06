@@ -1,7 +1,7 @@
 ## TODO: 
 - add author and citation info once abstract is finalized
 - internal review of code and resource
--
+- evaluation by hand 
 
 # BrandedFoodsKG
 
