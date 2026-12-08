@@ -357,7 +357,7 @@ The code and project vocabulary are licensed under the European Union Public Lic
 
 Gemma 4 31B is used to parse and interpret ingredient declarations in stages 0 and 1, as described above. The prompts and model configuration are included in the repository.
 
-The coding agent previously documented for this repository is an internal deployment of GPT 5.4 in OpenCode v2.4.4. This README rewrite and file-renaming update used GPT-6.1 Sol in OpenCode.
+The coding agent used is an internal deployment of GPT 6.1 Sol/Luna in OpenCode v2.4.4. 
 
 ## Before publication
 
