@@ -1,3 +1,9 @@
+Notes:
+- the Readme can be shortened once the paper is written, and refer to the paper for more detail on implementation
+- todos: zenodo, w3id and github set to public
+- citation file 
+
+
 # BrandedFoodsKG
 
 BrandedFoodsKG contains the ingredients and label nutrition information of a sample of Dutch branded food products from [LEDA](https://www.voedingscentrum.nl/professionals/productaanbod-en-levensmiddelendatabank/what-is-the-leda-branded-food-database-.aspx), together with generic foods, nutrient values and recipes from the Dutch food composition table [NEVO](https://www.rivm.nl/en/dutch-food-composition-database).
