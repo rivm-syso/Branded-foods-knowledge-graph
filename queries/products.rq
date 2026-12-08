@@ -1,5 +1,6 @@
-# One row per product: its name, the seven label nutrients (energy in kcal, the rest in g), and their basis and
-# preparation state where LEDA gives them.
+# Export 11 columns, one row per branded product: identifier, name, seven label nutrients (energy in kcal, the rest
+# in g), basis unit and preparation code. Missing basis/state gives empty CSV cells; an unknown basis is not 100 g.
+# This is not the raw 13-column LEDA CSV: the declaration and label-version ID are not selected.
 PREFIX gs1:  <https://ref.gs1.org/voc/>
 
 SELECT ?product ?name ?energyKcal ?fat ?saturatedFat ?carbohydrates ?sugars ?protein ?salt ?basisUnit ?preparation

@@ -1,6 +1,8 @@
-# One row per ingredient occurrence of every product: its place in the tree, the label's text and %, the share of the
-# product derived from that %, its class and function. ?parent is the product itself for a top-level slot.
-# An occurrence with two functions (rare) gives two rows. For one product, uncomment the FILTER line.
+# Export 17 columns for branded-product ingredient occurrences AND function headings, including nested ingredients.
+# Includes parent/order, original text, declared amount, estimated product share, class and function; optional fields
+# can be empty. ?parent is the product for a top-level item. NEVO recipe ingredients are not included.
+# Multiple functions or qualifying class labels can give multiple rows. For one product, uncomment the FILTER line.
+# Join on ?product to products.rq for names/nutrition; allergens, certifications and declared codes are not selected.
 PREFIX bfkg:   <https://w3id.org/brandedfoodskg/vocab#>
 PREFIX bfgraph: <https://w3id.org/brandedfoodskg/graph/>
 PREFIX FOODON: <http://purl.obolibrary.org/obo/FOODON_>

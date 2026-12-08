@@ -4,24 +4,24 @@
 
 Reads data/interpreted/faceted.jsonl and matched.json; writes data/curated/faceted.jsonl and matched.json.
 
-1. Folded members (folded_members.csv). In "gezoete gecondenseerde MELK (MELK, suiker)" the tag pass kept "suiker"
+1. Missing ingredients (ingredients_missing_from_parsed_lists.csv). In "gezoete gecondenseerde MELK (MELK, suiker)" the tag pass kept "suiker"
    as a row but folded "MELK" into the compound as a detail, so the compound read as sugar alone. The table lists
    every such member that is an ingredient, with its path, text and class (a food) or code (an additive); each becomes
    a row of the faceted file and a decision of the matched file. The other folded parts stay details (allergen
    brackets, "bevat MELK", origins, percentages).
-2. Concepts, for the food rows: the most frequent English names, every protein ingredient and egg white, and the
+2. Reviewed ingredient meanings, for the food rows: the most frequent English names, every protein ingredient and egg white, and the
    texts and rows whose meaning the name does not settle.
-     values.csv    token -> facet, term, class, match: the facet values the concepts use
-     concepts.csv  concept -> labels, its FoodOn/ChEBI class (type) or the class a minted class goes under (broader),
-                   and its facet values as tokens; a concept with neither type nor facets is unmatched
-     rows.csv      product id + path + verbatim text -> concept, for a text whose meaning depends on the product
-     texts.csv     the Dutch label text and its parent's text (lower case, no %, no footnote marks; "*" = any parent,
-                   "" = top level) -> concept, for a text the facets pass named in several ways
-     names.csv     an English ingredient name as the facets pass wrote it (lower case) -> concept
+     reviewed_ingredient_meanings.csv: one row per meaning and characteristic, repeating meaning_id, labels,
+       existing class (type) or parent (broader); facet, term, class and match define the characteristic directly
+     ingredient_meanings_by_product_and_position.csv: product id + path + verbatim input text -> meaning_id
+     ingredient_meanings_by_dutch_text_and_parent.csv: normalised input Dutch text + parent text -> meaning_id
+       ("*" = any parent, "" = top level)
+     ingredient_meanings_by_english_name.csv: the model's English ingredient name, lower case -> meaning_id
    A row is decided by its row key, else its text, else its name. A decided row gets the concept's type or broader
    class, its facet values in place of the matcher's, its labels, and "correction": "<concept>";
-   pipeline/3_build/build.py mints one class per concept.
-3. Values (value_map.csv), for the food rows no concept decides: a facet value (source, part, kind), a broader class
+    pipeline/3_build/build.py reuses an exact external class or mints a class from the defining characteristics;
+    different meaning IDs can resolve to the same class. The meaning ID is not a published class identifier.
+3. Class replacements (ontology_class_replacements_for_remaining_ingredients.csv), for food rows no concept decides: a facet value (source, part, kind), a broader class
    or a type equal to "from" is replaced by "to" (UBERON milk -> cow milk, ChEBI fragrance -> food flavoring material).
 Rows of other kinds are not changed.
 """
@@ -41,7 +41,7 @@ def table(name):
 def restore_folded(faceted_lines, matched):
     """Add the table's rows to the faceted records (in path order) and their decisions to the matched rows."""
     todo = collections.defaultdict(list)
-    for r in table("folded_members.csv"):
+    for r in table("ingredients_missing_from_parsed_lists.csv"):
         todo[r["product_id"]].append(r)
     out = []
     for line in faceted_lines:
@@ -66,17 +66,22 @@ def restore_folded(faceted_lines, matched):
 # ---------------------------------------------------------------- 2. concepts
 
 def load():
-    values = {r["token"]: r for r in table("values.csv")}
     concepts = {}
-    for r in table("concepts.csv"):
-        facets = collections.defaultdict(list)
-        for t in r["facets"].split():
-            facets[values[t]["facet"]].append([values[t]["class"] or None, values[t]["match"], values[t]["term"]])
-        concepts[r["concept"]] = {"type": r["type"] or None, "broader": r["broader"] or None, "facets": dict(facets),
-                                  "label": {"en": r["label_en"], "nl": r["label_nl"]}}
-    rows = {(r["product_id"], r["path"]): (r["text"], r["concept"]) for r in table("rows.csv")}
-    texts = {(r["text"], r["parent"]): r["concept"] for r in table("texts.csv")}
-    names = {r["name"]: r["concept"] for r in table("names.csv")}
+    for r in table("reviewed_ingredient_meanings.csv"):
+        definition = {"type": r["type"] or None, "broader": r["broader"] or None,
+                      "label": {"en": r["label_en"], "nl": r["label_nl"]}}
+        concept = concepts.setdefault(r["meaning_id"], definition | {"facets": {}})
+        if any(concept[k] != v for k, v in definition.items()):
+            raise ValueError(f"Inconsistent definition for meaning {r['meaning_id']!r}")
+        if r["facet"]:
+            if not r["term"] or r["match"] not in ("exact", "broader", "none"):
+                raise ValueError(f"Invalid characteristic for meaning {r['meaning_id']!r}")
+            concept["facets"].setdefault(r["facet"], []).append([r["class"] or None, r["match"], r["term"]])
+        elif any(r[k] for k in ("term", "class", "match")):
+            raise ValueError(f"Characteristic without a facet for meaning {r['meaning_id']!r}")
+    rows = {(r["product_id"], r["path"]): (r["input_text_nl"], r["meaning_id"]) for r in table("ingredient_meanings_by_product_and_position.csv")}
+    texts = {(r["input_text_nl"], r["input_parent_text_nl"]): r["meaning_id"] for r in table("ingredient_meanings_by_dutch_text_and_parent.csv")}
+    names = {r["input_name_en"]: r["meaning_id"] for r in table("ingredient_meanings_by_english_name.csv")}
     return concepts, rows, texts, names
 
 
@@ -136,7 +141,7 @@ def main():
 
     concepts, by_row, texts, names = load()
     vmap = collections.defaultdict(dict)                # where (a facet, "broader", "type") -> {from: (to, term)}
-    for r in table("value_map.csv"):
+    for r in table("ontology_class_replacements_for_remaining_ingredients.csv"):
         for w in r["where"].split("|"):
             vmap[w][r["from"]] = (r["to"], r["term"])
     parent, used, n = parents(rows), set(), 0

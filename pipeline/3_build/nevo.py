@@ -9,7 +9,7 @@ components, each mapped to CDNO.
 
 Run it after build.py and before lookups.py. The KG gets all of NEVO (2,328 foods, 260,400 values, all 137 components),
 whichever products it has. Inputs: data/source/nevo/NEVO2025_v9.0/ (the food table, the details with one row per
-value, the component list, the recipes) and tables/nevo/ (components.csv, component_groups.csv, foodon.csv). Output in
+value, the component list, the recipes) and tables/nevo/ (component_ontology_mappings.csv, component_groups.csv, food_foodon_mappings.csv). Output in
 <kg_dir>: nevo.nq (bfgraph:nevo), and used_nevo.tsv (the OBO classes and GS1 terms it names, for lookups.py).
 
 A NEVO food is written as a product is. Its values hang on it as the label values hang on a product, one property
@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 NEVO_DIR = os.path.join(ROOT, "data", "source", "nevo", "NEVO2025_v9.0")
 FILES = {k: os.path.join(NEVO_DIR, f"NEVO2025_v9.0{s}.csv") for k, s in
          (("foods", ""), ("details", "_Details"), ("components", "_Nutrienten_Nutrients"), ("recipes", "_Recepten_Recipes"))}
-TABLES = [os.path.join(ROOT, "tables", "nevo", t) for t in ("components.csv", "component_groups.csv", "foodon.csv")]
+TABLES = [os.path.join(ROOT, "tables", "nevo", t) for t in ("component_ontology_mappings.csv", "component_groups.csv", "food_foodon_mappings.csv")]
 RELEASE = "2025/9.0"
 CITATION = "NEVO online, version 2025/9.0. RIVM, Bilthoven. https://doi.org/10.21945/25A333E7-AC00-4201-8245-ACF3FC2A6BA5"
 UNIT = {"g": "GRM", "mg": "MGM", "µg": "MC", "kJ": "KJO", "kcal": "E14"}       # UN/ECE Rec. 20, as gs1:unitCode

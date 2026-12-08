@@ -9,7 +9,7 @@
 1. collect    distinct ingredient names (with their describing facets) and distinct (facet, value) pairs
 2. tables     route() sorts the rows: an additive (a code, or a name our additive tables know, see route()) goes to
               the tables -> ChEBI and never to a judge; function -> our functions; allergen -> FoodOn allergen class;
-              a frequent part, state, process or quality value -> facet_values.csv (its canonical term and class)
+              a frequent part, state, process or quality value -> facet_term_mappings.csv (its canonical term and class)
 3. candidates search.py over our pinned FoodOn and 3-star ChEBI; a name gets foods and substances (no
               whole plants), a value only classes in its facet's branch
 4. judges     prompts/match_name.txt (which candidate is this ingredient: exact, broader or none?) and
@@ -42,7 +42,6 @@ ALLERGEN = {"FOODON_03510214": "wheat|rye|barley|oats?|spelt|kamut|gluten|cereal
             "FOODON_03510232": "molluscs?"}           # the EU-14 classes in FoodOn, with the words that name them
 
 
-# ---------------------------------------------------------------- additives: our tables decide, never a judge
 
 def table(name):
     return list(csv.DictReader(open(os.path.join(ROOT, "tables", "additives", name), encoding="utf-8")))
@@ -64,7 +63,7 @@ def load_tables():
     nutrient   function ids that are no additive function (functions.csv source eu1925: vitamins, minerals): a slot
                head; a name under it counts as under no function word (EU-listed and no food or nutrient)"""
     codes, functions, found = {}, {}, {}
-    for r in table("substance_chebi.csv"):
+    for r in table("substance_chebi_mappings.csv"):
         for c in r["codes"].split("|"):
             codes.setdefault(c.upper(), []).append((r["chebi"].replace(":", "_"), r["chebi_name"]))
     nutrient = set()
@@ -256,9 +255,9 @@ def route(rec):
 
 
 def load_values():
-    """facet_values.csv, the reviewed vocabulary of the closed facets: (facet, English term) -> (canonical term,
+    """facet_term_mappings.csv, the reviewed vocabulary of the closed facets: (facet, English term) -> (canonical term,
     class or None, exact / broader / none). A value in it is not sent to the value judge."""
-    rows = csv.DictReader(open(os.path.join(ROOT, "tables", "facet_values.csv"), encoding="utf-8"))
+    rows = csv.DictReader(open(os.path.join(ROOT, "tables", "facet_term_mappings.csv"), encoding="utf-8"))
     return {(r["facet"], r["term"]): (r["canonical"], r["class"] or None, r["match"] or "none") for r in rows}
 
 

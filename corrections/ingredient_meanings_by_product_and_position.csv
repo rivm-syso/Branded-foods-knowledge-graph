@@ -1,4 +1,4 @@
-product_id,path,text,concept
+product_id,path,input_text_nl,meaning_id
 1000353,3.3,EIWIT,egg-white
 1019058,5,KIPPENEIWIT*,egg-white
 1019373,7,EIWITPOEDER*,dried-egg-white

@@ -60,7 +60,7 @@ def triples(path, format):
 def additives_graph():
     out = []
     covers = collections.defaultdict(list)
-    for r in table("substance_chebi.csv"):
+    for r in table("substance_chebi_mappings.csv"):
         for code in r["codes"].split("|"):
             covers[code].append(r["chebi"].replace(":", "_"))
     ranges = table("ranges.csv")
@@ -183,7 +183,7 @@ def property_graph():
 
 def gs1_graph(used):
     """The GS1 terms used, as gs1Voc.ttl states them (type, English label and comment), the FoodOn class of each
-    allergen code (tables/gs1_codes.csv) and the NEVO component of each label nutrient."""
+    allergen code (tables/gs1_term_mappings.csv) and the NEVO component of each label nutrient."""
     stated = triples(GS1_VOC, ox.RdfFormat.TURTLE)
     foodon_of = {code: key for (kind, key), code in GS1.items() if kind == "allergen" and code}
     nevo_of = {prop: key for (kind, key), prop in GS1.items() if kind == "nutrient"}

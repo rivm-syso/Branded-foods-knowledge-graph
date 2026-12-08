@@ -9,7 +9,7 @@
 Inputs: the faceted rows (pipeline/1_interpret/facets.py), the matcher's decisions for them (match.py), as curated
 (pipeline/2_curate), the products' LEDA rows (data/source/leda.csv), and NEVO's food names (a product named as a
 NEVO food is classified as it, nevo_by_name). The product node, allergen codes and quality
-labels use the GS1 Web Vocabulary; tables/gs1_codes.csv maps our allergen classes and quality labels to GS1 codes.
+labels use the GS1 Web Vocabulary; tables/gs1_term_mappings.csv maps our allergen classes and quality labels to GS1 codes.
 Output in <kg_dir> (data/kg/ in pipeline/run_all.py), one N-Quads file per named graph, written by Oxigraph:
 
   declared.nq       bfgraph:declared      copy: product, LEDA data, occurrences with text, position, declared % and code
@@ -39,6 +39,7 @@ FOOD_MATERIAL = "FOODON_00002403"           # FoodOn 'food material': every mint
 
 BFKG = "https://w3id.org/brandedfoodskg/"
 NS = {"product": BFKG + "product/", "bfkg": BFKG + "vocab#", "bfgraph": BFKG + "graph/", "class": BFKG + "class/",
+      "bfclass": BFKG + "class/", "bffacet": BFKG + "facet/",
       "enumber": BFKG + "enumber/", "function": BFKG + "function/", "facet": BFKG + "facet/", "nevo": BFKG + "nevo/",
       "nevocomp": BFKG + "nevo/component/", "gs1": "https://ref.gs1.org/voc/", "unit": "http://qudt.org/vocab/unit/",
       "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
@@ -78,7 +79,7 @@ def read_tables():
     additives = {r["code"]: r for r in table("additives.csv")}
     groups = {r["code"]: r["id"] for r in table("groups.csv") if r["code"]}
     chebi = {}                                         # (code, substance name) -> ChEBI id
-    for r in table("substance_chebi.csv"):
+    for r in table("substance_chebi_mappings.csv"):
         for code in r["codes"].split("|"):
             chebi[(code, r["substance"].lower())] = r["chebi"].replace(":", "_")
     functions = {}                                     # Dutch or English function name -> function id
@@ -99,7 +100,7 @@ MODIFIED_STARCHES = {"G:modified_starches", *GROUPS_TABLE["G:modified_starches"]
 STARCH_SOURCES = {}                                    # source term -> its usual decision on modified starches (main)
 SUBCLASS_PATCH = [(r["class"], r["parent"]) for r in csv.DictReader(open(os.path.join(ROOT, "tables", "foodon_subclass_patch.csv"),
                   encoding="utf-8"))]
-GS1_TABLE = os.path.join(ROOT, "tables", "gs1_codes.csv")
+GS1_TABLE = os.path.join(ROOT, "tables", "gs1_term_mappings.csv")
 GS1 = {(r["kind"], r["key"]): r["gs1"] for r in csv.DictReader(open(GS1_TABLE, encoding="utf-8"))}
 # ("allergen", FoodOn EU-14 class) -> AllergenTypeCode-..; ("label", canonical production value) -> a
 # PackagingMarkedLabelAccreditationCode, or "" for a quality label GS1 has no code for
@@ -296,12 +297,13 @@ VARIANTS = collections.defaultdict(collections.Counter) # minted key -> Counter 
 VALUE_DECISIONS = {}                                   # (facet, lemma) -> the one decision for that value (main)
 PATCH = collections.defaultdict(dict)                  # FoodOn/ChEBI class -> {name key: its description key}
 REVIEWED = {}                                          # FoodOn/ChEBI class -> description key a correction table gives it
+MEANING_CLASSES = collections.defaultdict(set)          # reviewed meaning id -> actual class references in this build
 ALLERGENS = collections.defaultdict(dict)              # product id -> {GS1 allergen code: CONTAINS / MAY_CONTAIN}
 NOTED = collections.defaultdict(set)                   # subject -> what notes() wrote on it, for the current product
 
 
 def value_iri(facet, term, decision):
-    """A facet value as the value judge or facet_values.csv decided it: exact -> the class; broader -> a minted value
+    """A facet value as the value judge or facet_term_mappings.csv decided it: exact -> the class; broader -> a minted value
     under that class; none (or no answer) -> a minted value on its own. A value from the table comes with its
     canonical term ("oils" -> oil), which names the minted value."""
     d = list(decision or [])
@@ -457,6 +459,10 @@ def build(pid, rec, mrows, L, routes):
                 i.insert(0, ("rdf:type", ("minted", key)))
             else:
                 i.insert(0, ("bfkg:unmatched", TRUE))
+
+            if m.get("correction"):
+                classes = [o for pred, o in i if pred == "rdf:type"]
+                MEANING_CLASSES[m["correction"]].update(classes or [None])
 
         if k == "additive":
             codes = list(dict.fromkeys((normalise_code(y) or code_by_name(y), y) for x in f.get("code", []) for y in split_codes(x)))
@@ -732,7 +738,7 @@ def notes(pid, s, fs):
             out += [(prop, lit(nl(x), "nl"))] if nl(x) else []
             out += [(prop, lit(match.en(x), "en"))] if facet != "other" and match.en(x) else []
             known = match.VALUE_TABLE.get((facet, match.en(x).lower()))
-            if known:                                   # a production value of facet_values.csv: also as a class
+            if known:                                   # a production value of facet_term_mappings.csv: also as a class
                 canonical, cls, _ = known
                 label_code = GS1.get(("label", canonical))
                 iri = f"gs1:{label_code}" if label_code else obo(cls) if cls else f"facet:production-{slug(canonical)}"
@@ -771,6 +777,39 @@ def class_iris():
             for key in MINTED}
     assert len(set(iris.values())) == len(iris)
     return iris
+
+
+def public_curie(iri):
+    """Readable output prefixes; these aliases do not change any published IRI."""
+    if iri.startswith("class:"):
+        return "bfclass:" + iri.split(":", 1)[1]
+    if iri.startswith("facet:"):
+        return "bffacet:" + iri.split(":", 1)[1]
+    return iri
+
+
+def write_class_mappings(out_dir, iris):
+    """Link local review keys and created characteristic classes to actual graph IRIs.
+
+    Only meanings encountered in the selected branded-product build are included.
+    Multiple keys can resolve to the same class; a key is not itself a class IRI.
+    """
+    with open(os.path.join(ROOT, "corrections", "reviewed_ingredient_meanings.csv"), encoding="utf-8") as f:
+        labels = {r["meaning_id"]: r for r in csv.DictReader(f)}
+    with open(os.path.join(out_dir, "reviewed_meaning_class_mappings.csv"), "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["meaning_id", "label_en", "label_nl", "resulting_class", "class_iri", "class_origin"])
+        for meaning, refs in sorted(MEANING_CLASSES.items()):
+            resolved = sorted({iris[r[1]] if isinstance(r, tuple) else r for r in refs if r is not None})
+            for iri in resolved or [None]:
+                origin = "project-created" if iri and iri.startswith("class:") else "external" if iri else "unmatched"
+                writer.writerow([meaning, labels[meaning]["label_en"], labels[meaning]["label_nl"],
+                                 public_curie(iri) if iri else "", node(iri).value if iri else "", origin])
+    with open(os.path.join(out_dir, "created_characteristic_class_mappings.csv"), "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["facet", "canonical_term", "resulting_class", "class_iri", "class_origin"])
+        for iri, (facet, term, _) in sorted(VALUES.items()):
+            writer.writerow([facet, term, public_curie(iri), node(iri).value, "project-created"])
 
 
 def class_names(names):
@@ -863,10 +902,12 @@ def main(args):
     write(os.path.join(out_dir, "extension.nq"), "extension", extension(iris))
     write(os.path.join(out_dir, "foodon-patch.nq"), "foodon-patch", foodon_patch())
     write(os.path.join(out_dir, "shares.nq"), "shares", SHARES)
+    write_class_mappings(out_dir, iris)
     open(os.path.join(out_dir, "used.tsv"), "w", encoding="utf-8").write("".join(i + "\n" for i in sorted(USED)))
     inputs = [faceted, matched, leda_path, NEVO_FOODS, GS1_TABLE, os.path.join(ROOT, "tables", "foodon_subclass_patch.csv"),
-              os.path.join(ROOT, "tables", "facet_values.csv")] + [os.path.join(ROOT, "tables", "additives", t) for t in
-              ("additives.csv", "groups.csv", "substance_chebi.csv", "functions.csv", "labels.csv")]
+              os.path.join(ROOT, "tables", "facet_term_mappings.csv"),
+              os.path.join(ROOT, "corrections", "reviewed_ingredient_meanings.csv")] + [os.path.join(ROOT, "tables", "additives", t) for t in
+              ("additives.csv", "groups.csv", "substance_chebi_mappings.csv", "functions.csv", "labels.csv")]
     json.dump({"products": sorted(r["product_id"] for r in recs),
                "inputs": [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in inputs]},
               open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8"), indent=1)
