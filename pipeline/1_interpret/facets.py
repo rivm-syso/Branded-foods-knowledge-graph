@@ -15,32 +15,56 @@ rows, with two LLM passes.
            Written to data/interpreted/faceted.jsonl.
 
 Model: Gemma 4 31B (pipeline/gemma.py).
+Invalid model responses stop processing before the output file is opened.
 """
-import json, os, re, sys
+
+import json
+import os
+import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 import gemma
+
 TREES = os.path.join(ROOT, "data", "source", "trees.jsonl")
-FACETS = ["source", "part", "state", "process", "quality", "production", "origin", "kind", "function", "code",
-          "allergen", "may_contain", "other"]
+FACETS = [
+    "source",
+    "part",
+    "state",
+    "process",
+    "quality",
+    "production",
+    "origin",
+    "kind",
+    "function",
+    "code",
+    "allergen",
+    "may_contain",
+    "other",
+]
 
 
 def run(step, texts):
-    """One LLM call per distinct text, with the step's prompt; returns {text: its JSON answer, {} if it is none}."""
+    """One LLM call per distinct text; invalid or missing JSON objects raise ValueError."""
     prompt = open(os.path.join(HERE, "prompts", f"{step}.txt"), encoding="utf-8").read()
     texts = list(dict.fromkeys(texts))
     answers = {}
     for t, (out, _) in zip(texts, gemma.chat(prompt, texts)):
         try:
             answers[t] = json.loads(out)
-        except json.JSONDecodeError:                  # cut off at the token limit
-            answers[t] = {}
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{step}: invalid JSON for input {t!r}") from exc
+        if not isinstance(answers[t], dict) or not answers[t]:
+            raise ValueError(f"{step}: expected a non-empty JSON object for input {t!r}")
+    if len(answers) != len(texts):
+        raise ValueError(f"{step}: expected {len(texts)} responses, received {len(answers)}")
     return answers
 
 
 # ---------------------------------------------------------------- trees
+
 
 def load(pids):
     """The trees of the given products, or of all; a product whose parse failed (parsed = null) has none."""
@@ -56,10 +80,10 @@ def load(pids):
 def own_words(node):
     """The node's text without the text of its parts."""
     text = node["raw_nl"]
-    for c in reversed(node["children"]):            # parts are written after the item's own words
+    for c in reversed(node["children"]):  # parts are written after the item's own words
         i = text.rfind(c["raw_nl"])
         if i >= 0:
-            text = text[:i] + text[i + len(c["raw_nl"]):]
+            text = text[:i] + text[i + len(c["raw_nl"]) :]
     while re.search(r"[(\[][\s,;:]*[)\]]", text):
         text = re.sub(r"[(\[][\s,;:]*[)\]]", "", text)
     return re.sub(r"\s+", " ", text).strip(" ,;:")
@@ -76,6 +100,7 @@ def nodes(root, path=""):
 
 # ---------------------------------------------------------------- step 1: tag
 
+
 def tag_input(node, is_root):
     item = "the whole product" if is_root else f'"{node["raw_nl"]}" ({node.get("name_en")})'
     parts = "\n".join(f'{i}. "{c["raw_nl"]}" ({c.get("name_en")})' for i, c in enumerate(node["children"], 1))
@@ -91,7 +116,11 @@ def tag_all(trees):
         inputs, where = {}, {}
         for pid, root in trees.items():
             for path, n, _ in nodes(root):
-                if path.count(".") + (1 if path else 0) == level and n["children"] and result[pid].get(path) in ("product", "ingredient"):
+                if (
+                    path.count(".") + (1 if path else 0) == level
+                    and n["children"]
+                    and result[pid].get(path) in ("product", "ingredient")
+                ):
                     text = tag_input(n, path == "")
                     inputs[text] = None
                     where[(pid, path)] = (text, len(n["children"]))
@@ -100,20 +129,30 @@ def tag_all(trees):
         answers = run("tag", inputs)
         for (pid, path), (text, n_parts) in where.items():
             tags = answers[text].get("tags", [])
-            if len(tags) != n_parts:
-                tags = ["unclear"] * n_parts
+            if (
+                not isinstance(tags, list)
+                or len(tags) != n_parts
+                or any(t not in ("ingredient", "detail") for t in tags)
+            ):
+                raise ValueError(f"tag: product {pid}, path {path!r}: expected {n_parts} ingredient/detail tags")
             for i, t in enumerate(tags, 1):
-                result[pid][f"{path}.{i}" if path else str(i)] = t if t in ("ingredient", "detail") else "unclear"
+                result[pid][f"{path}.{i}" if path else str(i)] = t
         level += 1
 
 
 # ---------------------------------------------------------------- step 2: facets
 
+
 def facet_input(node, path, tags, under):
-    details = [c["raw_nl"] for i, c in enumerate(node["children"], 1)
-               if tags.get(f"{path}.{i}" if path else str(i)) == "detail"]
-    return (f'ingredient: {chr(34) + own_words(node) + chr(34) if path else "(the whole product)"}\n'
-            f"details: {json.dumps(details, ensure_ascii=False)}\nunder: {json.dumps(under, ensure_ascii=False)}")
+    details = [
+        c["raw_nl"]
+        for i, c in enumerate(node["children"], 1)
+        if tags.get(f"{path}.{i}" if path else str(i)) == "detail"
+    ]
+    return (
+        f"ingredient: {chr(34) + own_words(node) + chr(34) if path else '(the whole product)'}\n"
+        f"details: {json.dumps(details, ensure_ascii=False)}\nunder: {json.dumps(under, ensure_ascii=False)}"
+    )
 
 
 def facets(trees, tags):
@@ -122,15 +161,30 @@ def facets(trees, tags):
     for pid, root in trees.items():
         for path, n, parent in nodes(root):
             if tags[pid].get(path) in ("product", "ingredient"):
-                under = "" if parent is None or parent is root else own_words(parent)   # top level: no context
+                under = "" if parent is None or parent is root else own_words(parent)  # top level: no context
                 text = facet_input(n, path, tags[pid], under)
                 inputs[text] = None
                 where[(pid, path)] = text
     answers = run("facets", inputs)
+    for (pid, path), text in where.items():
+        answer = answers[text]
+        name = answer.get("name")
+        if not isinstance(name, dict) or not isinstance(name.get("en"), str) or not name["en"].strip():
+            raise ValueError(f"facets: product {pid}, path {path!r}: expected a name with non-empty English text")
+        for facet in FACETS:
+            values = answer.get(facet, [])
+            if not isinstance(values, list) or any(
+                not isinstance(x, dict)
+                or not isinstance(x.get("en"), (str, list))
+                or (isinstance(x["en"], list) and any(not isinstance(v, str) for v in x["en"]))
+                for x in values
+            ):
+                raise ValueError(f"facets: product {pid}, path {path!r}: invalid {facet} entries")
     return {key: answers[text] for key, text in where.items()}
 
 
 # ---------------------------------------------------------------- step 3: output
+
 
 def output(trees, described, pids):
     """One line per product: its rows (the product and every ingredient) with path, verbatim text, declared %, name and
@@ -140,10 +194,20 @@ def output(trees, described, pids):
     with open(os.path.join(out_dir, "faceted.jsonl"), "w", encoding="utf-8") as f:
         for pid in pids:
             root = trees[pid]
-            rows = [{"path": path, "text": n["raw_nl"], "declared_percent": n.get("declared_percent_text"),
-                     "name": d.get("name"), "facets": {k: d.get(k) for k in FACETS if d.get(k)}}
-                    for path, n, parent in nodes(root) if (d := described.get((pid, path)))]
-            f.write(json.dumps({"product_id": pid, "name": root["raw_nl"], "ingredients": rows}, ensure_ascii=False) + "\n")
+            rows = [
+                {
+                    "path": path,
+                    "text": n["raw_nl"],
+                    "declared_percent": n.get("declared_percent_text"),
+                    "name": d.get("name"),
+                    "facets": {k: d.get(k) for k in FACETS if d.get(k)},
+                }
+                for path, n, parent in nodes(root)
+                if (d := described.get((pid, path)))
+            ]
+            f.write(
+                json.dumps({"product_id": pid, "name": root["raw_nl"], "ingredients": rows}, ensure_ascii=False) + "\n"
+            )
     print(f"{len(pids)} products -> {os.path.relpath(os.path.join(out_dir, 'faceted.jsonl'), ROOT)}")
 
 
