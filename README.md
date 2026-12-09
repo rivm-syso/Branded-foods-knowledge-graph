@@ -1,3 +1,5 @@
+The paper and resource based on this repository have been submitted to the Resource Track of ESWC2027. The code and resource will likely change following peer-review.
+
 Notes:
 - the Readme can be shortened once the paper is written, and refer to the paper for more detail on implementation
 - todos: zenodo, w3id and github set to public
