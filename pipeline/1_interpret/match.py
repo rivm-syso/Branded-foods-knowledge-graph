@@ -20,27 +20,46 @@
               the minted class itself is made by pipeline/3_build/build.py from the grounded values
 Model: Gemma 4 31B (pipeline/gemma.py). Output: data/interpreted/matched.json, one record per row.
 """
-import csv, json, os, re, sys
+
+import csv
+import json
+import os
+import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-import facets as llm                           # llm.run(): one Gemma call per distinct text
+import facets as llm  # llm.run(): one Gemma call per distinct text
 from search import INDEX, ancestors, label, search, tokens
 
 DESCRIBING = ["source", "part", "state", "process", "quality", "kind"]
-REMARKS = ["allergen", "may_contain", "production", "origin", "other"]        # said about the food, not what it is
-WHOLE_PLANT, FOOD_PRODUCT = "PO_0000003", "FOODON_00001002"                   # FoodOn's "... plant" classes; its foods
-BRANCH = {"process": "BFO_0000015", "state": "PATO_0000001", "quality": "PATO_0000001",
-          "source": "BFO_0000040", "part": "BFO_0000040", "kind": "BFO_0000040"}   # process / quality / material
-ALLERGEN = {"FOODON_03510214": "wheat|rye|barley|oats?|spelt|kamut|gluten|cereals? containing gluten",
-            "FOODON_03510215": "crustaceans?|shrimps?|prawns?|crabs?|lobsters?", "FOODON_03510216": "eggs?",
-            "FOODON_03510217": "fish", "FOODON_03510218": "peanuts?", "FOODON_03510219": "soy|soya|soybeans?",
-            "FOODON_03510220": "milk|lactose", "FOODON_03510221": "nuts?|almonds?|hazelnuts?|walnuts?|cashews?|"
-            "pecans?|pistachios?|macadamias?", "FOODON_03510222": "celery|celeriac", "FOODON_03510223": "mustard",
-            "FOODON_03510224": "sesame", "FOODON_03510225": "sul(ph|f)ites?|sul(ph|f)ur dioxide", "FOODON_03510228": "lupine?",
-            "FOODON_03510232": "molluscs?"}           # the EU-14 classes in FoodOn, with the words that name them
-
+REMARKS = ["allergen", "may_contain", "production", "origin", "other"]  # said about the food, not what it is
+WHOLE_PLANT, FOOD_PRODUCT = "PO_0000003", "FOODON_00001002"  # FoodOn's "... plant" classes; its foods
+BRANCH = {
+    "process": "BFO_0000015",
+    "state": "PATO_0000001",
+    "quality": "PATO_0000001",
+    "source": "BFO_0000040",
+    "part": "BFO_0000040",
+    "kind": "BFO_0000040",
+}  # process / quality / material
+ALLERGEN = {
+    "FOODON_03510214": "wheat|rye|barley|oats?|spelt|kamut|gluten|cereals? containing gluten",
+    "FOODON_03510215": "crustaceans?|shrimps?|prawns?|crabs?|lobsters?",
+    "FOODON_03510216": "eggs?",
+    "FOODON_03510217": "fish",
+    "FOODON_03510218": "peanuts?",
+    "FOODON_03510219": "soy|soya|soybeans?",
+    "FOODON_03510220": "milk|lactose",
+    "FOODON_03510221": "nuts?|almonds?|hazelnuts?|walnuts?|cashews?|pecans?|pistachios?|macadamias?",
+    "FOODON_03510222": "celery|celeriac",
+    "FOODON_03510223": "mustard",
+    "FOODON_03510224": "sesame",
+    "FOODON_03510225": "sul(ph|f)ites?|sul(ph|f)ur dioxide",
+    "FOODON_03510228": "lupine?",
+    "FOODON_03510232": "molluscs?",
+}  # the EU-14 classes in FoodOn, with the words that name them
 
 
 def table(name):
@@ -69,12 +88,12 @@ def load_tables():
     nutrient = set()
     for r in table("functions.csv"):
         for n in (r["name_en"], r["name_nl"]):
-            if n:                                       # 6 functions have no Dutch name: no "" key
+            if n:  # 6 functions have no Dutch name: no "" key
                 functions[n.lower()] = r["id"]
         if "eu1925" in r["sources"].split("|"):
             nutrient.add(r["id"])
     additives, groups = table("additives.csv"), table("groups.csv")
-    above = {r["code"]: {r["parent"]} - {""} for r in additives}             # an entity -> the entities it sits under
+    above = {r["code"]: {r["parent"]} - {""} for r in additives}  # an entity -> the entities it sits under
     for g in groups:
         for m in g["members"].split("|"):
             above.setdefault(m, set()).add(g["id"])
@@ -89,9 +108,13 @@ def load_tables():
 
     def ancestors(i):
         return {a for p in above.get(i, ()) for a in {p} | ancestors(p)}
+
     by_code = {r["code"]: r for r in additives}
-    eu = {r["code"] for r in additives if "eu" in r["sources"].split("|") or
-          "eu" in by_code.get(r["parent"], {}).get("sources", "").split("|")} | {g["id"] for g in groups}
+    eu = {
+        r["code"]
+        for r in additives
+        if "eu" in r["sources"].split("|") or "eu" in by_code.get(r["parent"], {}).get("sources", "").split("|")
+    } | {g["id"] for g in groups}
     names = {}
     for n, ids in found.items():
         ids = {i for i in ids if not any(i in ancestors(j) for j in ids)} or ids
@@ -118,8 +141,12 @@ def additive_by_name(ing, f):
         tries += [("part", v) for x in f.get("part", []) for v in (x.get("nl"), x.get("en"))]
     if len(f.get("part", [])) == 1 and not f.get("kind"):
         part = f["part"][0]
-        tries += [("process+part", f"{x.get(lang)} {part.get(lang)}") for x in f.get("process", []) for lang in ("nl", "en")
-                  if isinstance(x, dict) and isinstance(part, dict) and x.get(lang) and part.get(lang)]
+        tries += [
+            ("process+part", f"{x.get(lang)} {part.get(lang)}")
+            for x in f.get("process", [])
+            for lang in ("nl", "en")
+            if isinstance(x, dict) and isinstance(part, dict) and x.get(lang) and part.get(lang)
+        ]
     return next(((ADDITIVE_NAMES[norm(v)], field) for field, v in tries if norm(v) in ADDITIVE_NAMES), (None, None))
 
 
@@ -149,7 +176,9 @@ def is_slot(f):
     if not f.get("function"):
         return True
     describing = [k for k in DESCRIBING if f.get(k)]
-    return not describing or (describing == ["source"] and all(allergen_class(en(x).lower()) for x in f["source"] if en(x)))
+    return not describing or (
+        describing == ["source"] and all(allergen_class(en(x).lower()) for x in f["source"] if en(x))
+    )
 
 
 def allergen_note(ing, f, has_rows):
@@ -158,16 +187,28 @@ def allergen_note(ing, f, has_rows):
     parent ("aroma (bevat: selderij)": part aroma) and does not count; "bevat koriander" and "bevat zout" are
     ingredients."""
     sources = [en(x).lower() for x in f.get("source", []) if en(x)]
-    return ("." in ing["path"] and not has_rows and not f.get("function") and not f.get("code") and sources
-            and re.match(r"^\W*(bevat(ten)?|contains?)\b", ing["text"], re.I) and all(allergen_class(s) for s in sources))
+    return (
+        "." in ing["path"]
+        and not has_rows
+        and not f.get("function")
+        and not f.get("code")
+        and sources
+        and re.match(r"^\W*(bevat(ten)?|contains?)\b", ing["text"], re.I)
+        and all(allergen_class(s) for s in sources)
+    )
 
 
-ALLERGEN_WORDS = (r"melk|koemelk|ei|eieren|kippenei|scharrelei|scharrelkippenei|tarwe|tarwegluten|gluten|glutenbevattende|"
-                  r"granen|rogge|gerst|haver|spelt|kamut|soja|selderij|selderie|mosterd|sesam|sesamzaad|lupine|vis|"
-                  r"schaaldier|schaaldieren|weekdier|weekdieren|noten|pinda|pinda's|sulfiet|sulfieten|zwaveldioxide|en")
+ALLERGEN_WORDS = (
+    r"melk|koemelk|ei|eieren|kippenei|scharrelei|scharrelkippenei|tarwe|tarwegluten|gluten|glutenbevattende|"
+    r"granen|rogge|gerst|haver|spelt|kamut|soja|selderij|selderie|mosterd|sesam|sesamzaad|lupine|vis|"
+    r"schaaldier|schaaldieren|weekdier|weekdieren|noten|pinda|pinda's|sulfiet|sulfieten|zwaveldioxide|en"
+)
 ONLY_ALLERGENS = re.compile(rf"^\W*(?:{ALLERGEN_WORDS})(?:\W+(?:{ALLERGEN_WORDS}))*\W*$", re.I)
-SEASONING = re.compile(r"specerij|kruid|aroma|smaak|extract|bouillon|zuursel|cultu|yoghurt|kaas|kwark|room|boter|wijn|"
-                       r"azijn|saus|mix|mengsel", re.I)
+SEASONING = re.compile(
+    r"specerij|kruid|aroma|smaak|extract|bouillon|zuursel|cultu|yoghurt|kaas|kwark|room|boter|wijn|"
+    r"azijn|saus|mix|mengsel",
+    re.I,
+)
 
 
 def allergen_bracket(ing, has_rows, parent, only_child):
@@ -188,28 +229,35 @@ def statement(ing, f, has_rows):
     """A row that is a statement, not an ingredient: no child rows, no declared %, and only remarks (may contain,
     other, production, origin, allergen) with no describing facet, function or code ("Dit product kan sporen van
     noten bevatten.", "* = Beter Leven keurmerk 1 ster")."""
-    return (not has_rows and not ing.get("declared_percent") and any(f.get(k) for k in REMARKS)
-            and not any(f.get(k) for k in DESCRIBING + ["function", "code"]))
+    return (
+        not has_rows
+        and not ing.get("declared_percent")
+        and any(f.get(k) for k in REMARKS)
+        and not any(f.get(k) for k in DESCRIBING + ["function", "code"])
+    )
 
 
 def route(rec):
     """path -> (kind, additive id or None, where the name was found) for every row of one faceted product.
-      product   the root
-      additive  a row with a code; or a row whose name the additive tables know (an E-number written by name is the
-                same additive), when it stands under one of our additive functions (its own or its slot's), or under
-                none and the name is in the EU lists and names no food or nutrient (additives.csv also_food:
-                "karamel", "vitamine C"). Under another function word ("aroma's") a name is not taken as an additive;
-                "vitaminen" and "mineralen" count as none ("mineralen (magnesiumcarbonaat)" is E504's substance). A
-                row with child rows is one only when every child is that same additive ("gemodificeerd
-                zetmeel (maïs, aardappel)", whose children are modified maize and modified potato starch; not
-                "koolzuur (E500, E572)"). Never sent to a judge.
-      slot      a function word with members ("emulgator: E322/E476"), or a function word alone ("emulgator"); also
-                when the function word is the row's only (kind) facet ("meelverbeteraar: E300", function_words())
-      note      not an ingredient: an allergen note under its parent ("bevat : selderij", allergen_note()), or a
-                statement (statement()); pipeline/3_build/build.py puts it on the parent or the product, not in the tree
-      food      everything else: the name judge"""
+    product   the root
+    additive  a row with a code; or a row whose name the additive tables know (an E-number written by name is the
+              same additive), when it stands under one of our additive functions (its own or its slot's), or under
+              none and the name is in the EU lists and names no food or nutrient (additives.csv also_food:
+              "karamel", "vitamine C"). Under another function word ("aroma's") a name is not taken as an additive;
+              "vitaminen" and "mineralen" count as none ("mineralen (magnesiumcarbonaat)" is E504's substance). A
+              row with child rows is one only when every child is that same additive ("gemodificeerd
+              zetmeel (maïs, aardappel)", whose children are modified maize and modified potato starch; not
+              "koolzuur (E500, E572)"). Never sent to a judge.
+    slot      a function word with members ("emulgator: E322/E476"), or a function word alone ("emulgator"); also
+              when the function word is the row's only (kind) facet ("meelverbeteraar: E300", function_words())
+    note      not an ingredient: an allergen note under its parent ("bevat : selderij", allergen_note()), or a
+              statement (statement()); pipeline/3_build/build.py puts it on the parent or the product, not in the tree
+    food      everything else: the name judge"""
     rows = {r["path"]: r for r in rec["ingredients"]}
-    other = lambda f: ("slot", None, None) if is_slot(f) else ("food", None, None)
+
+    def other(f):
+        return ("slot", None, None) if is_slot(f) else ("food", None, None)
+
     out = {}
     for p, ing in rows.items():
         f = ing.get("facets") or {}
@@ -218,35 +266,50 @@ def route(rec):
             continue
         has_rows = any(q.startswith(p + ".") for q in rows)
         up = p.rsplit(".", 1)[0] if "." in p else ""
-        only_child = bool(up) and not any(q != p and q.startswith(up + ".") and q.count(".") == p.count(".") for q in rows)
-        if (allergen_note(ing, f, has_rows) or statement(ing, f, has_rows)
-                or allergen_bracket(ing, has_rows, rows.get(up), only_child)):
+        only_child = bool(up) and not any(
+            q != p and q.startswith(up + ".") and q.count(".") == p.count(".") for q in rows
+        )
+        if (
+            allergen_note(ing, f, has_rows)
+            or statement(ing, f, has_rows)
+            or allergen_bracket(ing, has_rows, rows.get(up), only_child)
+        ):
             out[p] = ("note", None, None)
             continue
         head = squash_code(re.split(r"[(\[:]", ing["text"], maxsplit=1)[0])
-        if f.get("code") and (not has_rows or any(squash_code(en(x)) and squash_code(en(x)) in head for x in f["code"])):
-            out[p] = ("additive", None, None)          # a row with child rows: only a code in its own head ("E414 &
-            continue                                   # E444 (acacia gom & saib)"), not a child's E330 leaking up
-        up = p                                            # the nearest row above (the product at top level)
+        if f.get("code") and (
+            not has_rows or any(squash_code(en(x)) and squash_code(en(x)) in head for x in f["code"])
+        ):
+            out[p] = ("additive", None, None)  # a row with child rows: only a code in its own head ("E414 &
+            continue  # E444 (acacia gom & saib)"), not a child's E330 leaking up
+        up = p  # the nearest row above (the product at top level)
         while up:
             up = up.rsplit(".", 1)[0] if "." in up else ""
             if up in rows:
                 break
         words = function_words(f) + (function_words(rows[up].get("facets") or {}) if up else [])
-        words = [w for w in words if FUNCTIONS.get(w) not in NUTRIENT_FUNCTIONS]     # "mineralen (magnesiumcarbonaat)":
-        additive_context = any(w in FUNCTIONS for w in words)       # as under no function word (EU-listed, not also_food)
+        words = [w for w in words if FUNCTIONS.get(w) not in NUTRIENT_FUNCTIONS]  # "mineralen (magnesiumcarbonaat)":
+        additive_context = any(w in FUNCTIONS for w in words)  # as under no function word (EU-listed, not also_food)
         ident, field = (None, None) if words and not additive_context else additive_by_name(ing, f)
         if ident and (additive_context or ident in EU_LISTED and ident not in ALSO_FOOD):
             out[p] = ("additive", ident, field)
         else:
             out[p] = other(f)
-    for p in rows:                                        # "(bevat : selderij, mosterd)": "mosterd" goes on the note
+    for p in rows:  # "(bevat : selderij, mosterd)": "mosterd" goes on the note
         up, last = p.rsplit(".", 1) if "." in p else ("", p)
         prev = f"{up}.{int(last) - 1}" if up and last.isdigit() else None
-        if prev and out.get(prev, ("",))[0] == "note" and out[p][0] == "food" and allergen_note(
-                dict(rows[p], text="bevat " + rows[p]["text"]), rows[p].get("facets") or {}, any(q.startswith(p + ".") for q in rows)):
+        if (
+            prev
+            and out.get(prev, ("",))[0] == "note"
+            and out[p][0] == "food"
+            and allergen_note(
+                dict(rows[p], text="bevat " + rows[p]["text"]),
+                rows[p].get("facets") or {},
+                any(q.startswith(p + ".") for q in rows),
+            )
+        ):
             out[p] = ("note", None, None)
-    for p in sorted(out, key=lambda p: -p.count(".")):    # deepest first, so a parent sees its children's final route
+    for p in sorted(out, key=lambda p: -p.count(".")):  # deepest first, so a parent sees its children's final route
         kids = [q for q in rows if q.startswith(p + ".") and q.count(".") == p.count(".") + 1]
         kids = [q for q in kids if out[q][0] != "note"]
         if p and kids and out[p][1] and any(out[q][:2] != ("additive", out[p][1]) for q in kids):
@@ -270,6 +333,7 @@ def allergen_class(term):
 
 # ---------------------------------------------------------------- candidates: local search, filtered by facet
 
+
 def candidates(queries, facet=None, n=10):
     """Candidates for one name (facet None) or one facet value: search.py's ranking, query by query, kept only when
     the class can be what is asked: a food or substance for a name, a class in the facet's branch for a value."""
@@ -279,15 +343,20 @@ def candidates(queries, facet=None, n=10):
             if i in out:
                 continue
             if facet is None and not i.startswith(("FOODON_", "CHEBI_")):
-                continue                                   # an ingredient is a food or a substance
+                continue  # an ingredient is a food or a substance
             if facet is None and WHOLE_PLANT in ancestors(i) and FOOD_PRODUCT not in ancestors(i):
-                continue                                   # "sweet basil plant" is the organism, not the food
+                continue  # "sweet basil plant" is the organism, not the food
             if facet and BRANCH[facet] not in ancestors(i) | ({"BFO_0000040"} if i.startswith("CHEBI_") else set()):
                 continue
             entry = INDEX[i]
-            out[i] = {"id": i, "label": entry["label"], "synonyms": entry["syn"][:4],
-                      "parents": [label(p) for p in sorted(entry["sup"]) if p in INDEX][:3],
-                      "definition": entry.get("def", "")[:200], "comment": entry.get("comment", "")[:200]}
+            out[i] = {
+                "id": i,
+                "label": entry["label"],
+                "synonyms": entry["syn"][:4],
+                "parents": [label(p) for p in sorted(entry["sup"]) if p in INDEX][:3],
+                "definition": entry.get("def", "")[:200],
+                "comment": entry.get("comment", "")[:200],
+            }
             if len(out) >= n:
                 break
         if len(out) >= n:
@@ -296,14 +365,21 @@ def candidates(queries, facet=None, n=10):
 
 
 def render(cands):
-    return "\n".join(f"[{k}] {c['label']}" + (f" (synonyms: {', '.join(c['synonyms'])})" if c["synonyms"] else "") +
-                     (f"; parents: {', '.join(c['parents'])}" if c["parents"] else "") +
-                     (f"; definition: {c['definition']}" if c["definition"] else "") +
-                     (f"; comment: {c['comment']}" if c["comment"] else "")
-                     for k, c in enumerate(cands, 1)) or "(none)"
+    return (
+        "\n".join(
+            f"[{k}] {c['label']}"
+            + (f" (synonyms: {', '.join(c['synonyms'])})" if c["synonyms"] else "")
+            + (f"; parents: {', '.join(c['parents'])}" if c["parents"] else "")
+            + (f"; definition: {c['definition']}" if c["definition"] else "")
+            + (f"; comment: {c['comment']}" if c["comment"] else "")
+            for k, c in enumerate(cands, 1)
+        )
+        or "(none)"
+    )
 
 
 # ---------------------------------------------------------------- judges
+
 
 def decide(step, items, queries):
     """items: {text for the judge: facet or None}; queries: {text: [search terms]}. Returns {text: (id, match)}."""
@@ -333,11 +409,14 @@ def judge(step, items, queries):
     again = {t: q for t, q in again.items() if q}
     if again:
         second, _ = decide(step, {t: items[t] for t in again}, again)
-        result.update({t: (i, m + ", requery") for t, (i, m) in second.items() if i and BETTER[m] < BETTER[result[t][1]]})
+        result.update(
+            {t: (i, m + ", requery") for t, (i, m) in second.items() if i and BETTER[m] < BETTER[result[t][1]]}
+        )
     return result
 
 
 # ---------------------------------------------------------------- per ingredient
+
 
 def en(x):
     v = x.get("en") if isinstance(x, dict) else None
@@ -353,7 +432,10 @@ def name_key(name, f):
     repeats one of the row's remarks ("whey powder (milk)", "chicken egg (free-range)"). Those words are in the
     allergen, production, origin or other facet; they say something about the food, not what it is."""
     remarks = [w.strip() for k in REMARKS for v in f.get(k, []) for w in v.lower().split(",") if w.strip()]
-    drop = lambda m: "" if any(re.search(rf"\b{re.escape(v)}\b", m.group(0)) for v in remarks) else m.group(0)
+
+    def drop(m):
+        return "" if any(re.search(rf"\b{re.escape(v)}\b", m.group(0)) for v in remarks) else m.group(0)
+
     key = re.sub(r"\d+([.,]\d+)?\s*%", "", re.sub(r"\s*\([^()]*\)", drop, name.lower()))
     return re.sub(r"\s+", " ", key).strip() or name.lower()
 
@@ -417,7 +499,7 @@ def main(args):
                 if how.startswith("broader"):
                     row["broader"] = i
                 row["facets"] = {k: [value_decision(k, v) for v in f[k]] for k in DESCRIBING if f.get(k)}
-            if kind == "additive":                         # the code as written, or the one its name resolves to
+            if kind == "additive":  # the code as written, or the one its name resolves to
                 ident, field = named.get((pid, ing["path"]), (None, None))
                 row["type"] = {c: CODES.get(re.sub(r"\s", "", c).upper(), []) for c in f.get("code") or [ident]}
                 if ident:
@@ -429,7 +511,9 @@ def main(args):
                     row[k] = [allergen_class(x) or "? " + x for x in f[k]]
             out.append(row)
     json.dump(out, open(os.path.join(out_dir, "matched.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"{len(out):,} rows of {len(pids):,} products -> {os.path.relpath(os.path.join(out_dir, 'matched.json'), ROOT)}")
+    print(
+        f"{len(out):,} rows of {len(pids):,} products -> {os.path.relpath(os.path.join(out_dir, 'matched.json'), ROOT)}"
+    )
 
 
 if __name__ == "__main__":

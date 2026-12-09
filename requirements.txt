@@ -1,0 +1,9 @@
+# Python >=3.10; the documented Conda environment uses Python 3.12.
+pandas
+pydantic>=2
+pyoxigraph==0.5.13
+vllm
+
+# Pipeline runner and development checks.
+uv
+ruff==0.17.6

@@ -9,12 +9,17 @@ branch tests (is this a process, a quality, a material entity?) can walk up the 
 subClassOf cycles). The definition and the curators' comment are
 shown to the matching judges; the generated "SIREN DB annotation" comments are left out.
 """
-import os, pickle
+
+import os
+import pickle
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RDF, RDFS, OWL = ("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}", "{http://www.w3.org/2000/01/rdf-schema#}",
-                  "{http://www.w3.org/2002/07/owl#}")
+RDF, RDFS, OWL = (
+    "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}",
+    "{http://www.w3.org/2000/01/rdf-schema#}",
+    "{http://www.w3.org/2002/07/owl#}",
+)
 OIO = "{http://www.geneontology.org/formats/oboInOwl#}"
 DEFINITION = "{http://purl.obolibrary.org/obo/}IAO_0000115"
 
@@ -27,7 +32,7 @@ def main():
     index, union_members = {}, []
     for _, el in ET.iterparse(os.path.join(ROOT, "data", "source", "ontologies", "foodon.owl"), events=["end"]):
         if el.tag != OWL + "Class" or not el.get(RDF + "about"):
-            continue                                   # nested anonymous classes are read with their parent
+            continue  # nested anonymous classes are read with their parent
         d = {"label": None, "syn": [], "def": "", "comment": "", "sup": set(), "dep": False}
         for ch in el:
             if ch.tag == RDFS + "label" and ch.text:
@@ -45,9 +50,9 @@ def main():
                     d["sup"].add(short(ch.get(RDF + "resource")))
                 for expr in ch.findall(OWL + "Class"):  # an anonymous class expression
                     for kind, members in ((k, m) for k in ("intersectionOf", "unionOf") for m in expr.findall(OWL + k)):
-                        for x in members:               # named members only: a restriction's filler is no parent
+                        for x in members:  # named members only: a restriction's filler is no parent
                             if x.tag in (OWL + "Class", RDF + "Description") and x.get(RDF + "about"):
-                                if kind == "intersectionOf":            # X = A and (r some B): X is under A
+                                if kind == "intersectionOf":  # X = A and (r some B): X is under A
                                     d["sup"].add(short(x.get(RDF + "about")))
                                 elif ch.tag == OWL + "equivalentClass":  # X = A or B: A and B are under X
                                     union_members.append((short(x.get(RDF + "about")), short(el.get(RDF + "about"))))
@@ -58,8 +63,14 @@ def main():
             index[member]["sup"].add(whole)
     os.makedirs(os.path.join(ROOT, ".cache"), exist_ok=True)
     pickle.dump(index, open(os.path.join(ROOT, ".cache", "foodon_index.pkl"), "wb"))
-    print(len(index), "classes,", sum(1 for d in index.values() if d["def"]), "with a definition,",
-          sum(1 for d in index.values() if d["comment"]), "with a comment")
+    print(
+        len(index),
+        "classes,",
+        sum(1 for d in index.values() if d["def"]),
+        "with a definition,",
+        sum(1 for d in index.values() if d["comment"]),
+        "with a comment",
+    )
 
 
 if __name__ == "__main__":

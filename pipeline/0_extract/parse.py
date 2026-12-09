@@ -1,4 +1,3 @@
-
 # /// script
 # requires-python = ">=3.10"
 # dependencies = ["vllm", "pydantic"]
@@ -16,13 +15,18 @@ whose output does not validate keeps the raw output and parsed = null.
 Output, one JSON line per product: product_id, product_name_nl, source (the declaration), raw_model_output, parsed
 ({product_id, root}, or null), finish_reason (length = cut off at MAX_OUTPUT_TOKENS), valid_json.
 """
-import csv, json, os, sys
+
+import csv
+import json
+import os
+import sys
 
 from pydantic import BaseModel, Field, field_validator
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 import gemma
+
 PRODUCTS = os.path.join(ROOT, "data", "source", "leda.csv")
 TREES = os.path.join(ROOT, "data", "source", "trees.jsonl")
 MAX_OUTPUT_TOKENS = 20000
@@ -126,14 +130,18 @@ Output JSON only.
 
 
 def model_input(product_id, product_name_nl, ingredient_text):
-    return json.dumps({"product_id": product_id, "product_name_nl": product_name_nl,
-                       "ingredient_declaration_nl": ingredient_text}, ensure_ascii=False)
+    return json.dumps(
+        {"product_id": product_id, "product_name_nl": product_name_nl, "ingredient_declaration_nl": ingredient_text},
+        ensure_ascii=False,
+    )
 
 
 def main():
     products = list(csv.DictReader(open(PRODUCTS, encoding="utf-8", newline="")))
-    inputs = [model_input(int(p["PDT_ID_PRODUCTNIVEAU"]), p["PRODNAAM_DERIVED"], p["INGREDIENTTEKST_TRIMMED"])
-              for p in products]
+    inputs = [
+        model_input(int(p["PDT_ID_PRODUCTNIVEAU"]), p["PRODNAAM_DERIVED"], p["INGREDIENTTEKST_TRIMMED"])
+        for p in products
+    ]
     outputs = gemma.chat(PARSE_PROMPT, inputs, schema=ProductTree.model_json_schema(), max_tokens=MAX_OUTPUT_TOKENS)
     with open(TREES, "w", encoding="utf-8") as f:
         for p, (text, finish) in zip(products, outputs):
@@ -141,9 +149,21 @@ def main():
                 parsed = ProductTree.model_validate_json(text).model_dump()
             except ValueError:
                 parsed = None
-            f.write(json.dumps({"product_id": int(p["PDT_ID_PRODUCTNIVEAU"]), "product_name_nl": p["PRODNAAM_DERIVED"],
-                                "source": p["INGREDIENTTEKST_TRIMMED"], "raw_model_output": text, "parsed": parsed,
-                                "finish_reason": finish, "valid_json": parsed is not None}, ensure_ascii=False) + "\n")
+            f.write(
+                json.dumps(
+                    {
+                        "product_id": int(p["PDT_ID_PRODUCTNIVEAU"]),
+                        "product_name_nl": p["PRODNAAM_DERIVED"],
+                        "source": p["INGREDIENTTEKST_TRIMMED"],
+                        "raw_model_output": text,
+                        "parsed": parsed,
+                        "finish_reason": finish,
+                        "valid_json": parsed is not None,
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
 
 
 if __name__ == "__main__":

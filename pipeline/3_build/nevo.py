@@ -21,20 +21,37 @@ class it measures (bfkg:measuredQuality) or, where CDNO has only a broader one, 
 ChEBI or CDNO substance (bfkg:measuredSubstance). The food table repeats the details' values, and its lists 'contains
 traces of' and 'is fortified with' are the values' flags, so only the details and the flags are written.
 """
-import collections, csv, json, os, sys
-import pyoxigraph as ox
 
+import collections
+import csv
+import json
+import os
+import sys
+
+import pyoxigraph as ox
 from build import HAS_INGREDIENT, TRUE, USED, lit, obo, slug, typed, write
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 NEVO_DIR = os.path.join(ROOT, "data", "source", "nevo", "NEVO2025_v9.0")
-FILES = {k: os.path.join(NEVO_DIR, f"NEVO2025_v9.0{s}.csv") for k, s in
-         (("foods", ""), ("details", "_Details"), ("components", "_Nutrienten_Nutrients"), ("recipes", "_Recepten_Recipes"))}
-TABLES = [os.path.join(ROOT, "tables", "nevo", t) for t in ("component_ontology_mappings.csv", "component_groups.csv", "food_foodon_mappings.csv")]
+FILES = {
+    k: os.path.join(NEVO_DIR, f"NEVO2025_v9.0{s}.csv")
+    for k, s in (
+        ("foods", ""),
+        ("details", "_Details"),
+        ("components", "_Nutrienten_Nutrients"),
+        ("recipes", "_Recepten_Recipes"),
+    )
+}
+TABLES = [
+    os.path.join(ROOT, "tables", "nevo", t)
+    for t in ("component_ontology_mappings.csv", "component_groups.csv", "food_foodon_mappings.csv")
+]
 RELEASE = "2025/9.0"
-CITATION = "NEVO online, version 2025/9.0. RIVM, Bilthoven. https://doi.org/10.21945/25A333E7-AC00-4201-8245-ACF3FC2A6BA5"
-UNIT = {"g": "GRM", "mg": "MGM", "µg": "MC", "kJ": "KJO", "kcal": "E14"}       # UN/ECE Rec. 20, as gs1:unitCode
+CITATION = (
+    "NEVO online, version 2025/9.0. RIVM, Bilthoven. https://doi.org/10.21945/25A333E7-AC00-4201-8245-ACF3FC2A6BA5"
+)
+UNIT = {"g": "GRM", "mg": "MGM", "µg": "MC", "kJ": "KJO", "kcal": "E14"}  # UN/ECE Rec. 20, as gs1:unitCode
 BASIS = {"per 100g": "GRM", "per 100ml": "MLT"}
 FLAG = {"TR": "bfkg:trace", "+": "bfkg:fortified"}
 MAPPING = {"exact": "bfkg:measuredQuality", "broader": "bfkg:broaderQuality"}
@@ -67,8 +84,8 @@ def nevo_graph():
     _, component_rows = read("components")
     _, recipes = read("recipes")
     components = {r["code"]: r for r in table(TABLES[0])}
-    foodon = {r["code"]: r["foodon"].split("|") for r in table(TABLES[2])}   # each a class the food is: exactly, or as
-                                                                             # well (pasteurized and whole milk)
+    foodon = {r["code"]: r["foodon"].split("|") for r in table(TABLES[2])}  # each a class the food is: exactly, or as
+    # well (pasteurized and whole milk)
     # One value per (food, component). The details list PROT, CHO, FAT, FIBT and ASH under two groups each: the rows
     # are the same but for the group columns, and for 71 values the reference text (the value then has both sources).
     values, sources_of = {}, collections.defaultdict(list)
@@ -86,8 +103,11 @@ def nevo_graph():
         for c, t in sources_of[key]:
             if t not in texts[c]:
                 texts[c].append(t)
-    source = {(c, t): f"nevo:source/{c}" if len(ts) == 1 else f"nevo:source/{c}/{i}"
-              for c, ts in texts.items() for i, t in enumerate(ts, 1)}
+    source = {
+        (c, t): f"nevo:source/{c}" if len(ts) == 1 else f"nevo:source/{c}/{i}"
+        for c, ts in texts.items()
+        for i, t in enumerate(ts, 1)
+    }
 
     by_food = collections.defaultdict(list)
     for (food, _), r in values.items():
@@ -95,15 +115,31 @@ def nevo_graph():
     recipe_rows = collections.defaultdict(list)
     for r in recipes:
         recipe_rows[r[1]].append(r)
-    order = {c: i for i, c in enumerate(dict.fromkeys(r[2] for r in component_rows))}    # NEVO's component order
+    order = {c: i for i, c in enumerate(dict.fromkeys(r[2] for r in component_rows))}  # NEVO's component order
 
-    out = [(RELEASE_IRI, [
-        ("rdf:type", "dcat:Dataset"), ("dcterms:title", lit("NEVO-online " + RELEASE, "en")),
-        ("dcterms:publisher", lit("RIVM (National Institute for Public Health and the Environment), Bilthoven")),
-        ("dcterms:bibliographicCitation", lit(CITATION)),
-        ("dcterms:rights", lit("© RIVM 2025. Use is allowed if unchanged and with the source and version number stated. "
-                               "The values here are as published; the mappings to CDNO and ChEBI and the FoodOn "
-                               "classes of the foods are ours.", "en"))])]
+    out = [
+        (
+            RELEASE_IRI,
+            [
+                ("rdf:type", "dcat:Dataset"),
+                ("dcterms:title", lit("NEVO-online " + RELEASE, "en")),
+                (
+                    "dcterms:publisher",
+                    lit("RIVM (National Institute for Public Health and the Environment), Bilthoven"),
+                ),
+                ("dcterms:bibliographicCitation", lit(CITATION)),
+                (
+                    "dcterms:rights",
+                    lit(
+                        "© RIVM 2025. Use is allowed if unchanged and with the source and version number stated. "
+                        "The values here are as published; the mappings to CDNO and ChEBI and the FoodOn "
+                        "classes of the foods are ours.",
+                        "en",
+                    ),
+                ),
+            ],
+        )
+    ]
     food_groups = {}
     for f in sorted(foods, key=lambda f: int(f[3])):
         code = f[3]
@@ -112,9 +148,14 @@ def nevo_graph():
         po += [("bfkg:nevoCode", lit(code)), ("rdfs:label", lit(f[4], "nl")), ("rdfs:label", lit(f[5], "en"))]
         po += [("skos:altLabel", lit(f[6], "nl"))] if f[6] else []
         po += [("bfkg:nevoRemark", lit(f[8], "nl"))] if f[8] else []
-        po += [("bfkg:category", f"nevo:food-group/{slug(f[1])}"),
-               ("bfkg:nutrientBasisQuantity", [("gs1:value", typed("100.0", "float")), ("gs1:unitCode", lit(BASIS[f[7]]))]),
-               ("void:inDataset", RELEASE_IRI)]
+        po += [
+            ("bfkg:category", f"nevo:food-group/{slug(f[1])}"),
+            (
+                "bfkg:nutrientBasisQuantity",
+                [("gs1:value", typed("100.0", "float")), ("gs1:unitCode", lit(BASIS[f[7]]))],
+            ),
+            ("void:inDataset", RELEASE_IRI),
+        ]
         for r in sorted(by_food[code], key=lambda r: order[r[9]]):
             v = [("gs1:value", number(r[12], "float")), ("gs1:unitCode", lit(UNIT[r[13]]))]
             v += [("dcterms:source", source[s]) for s in sources_of[(code, r[9])]]
@@ -122,30 +163,69 @@ def nevo_graph():
             po.append((nvc(r[9]), v))
         for i, r in enumerate(recipe_rows.get(code, []), 1):
             amount = number(r[7], "decimal")
-            if "." not in amount.value:                   # a decimal, as the products' declared % are
+            if "." not in amount.value:  # a decimal, as the products' declared % are
                 amount = typed(amount.value + ".0", "decimal")
             po.append((HAS_INGREDIENT, f"nevo:{code}/i/{i}"))
-            out.append((f"nevo:{code}/i/{i}", [
-                ("rdf:type", "bfkg:IngredientOccurrence"), ("bfkg:position", ox.Literal(i)), ("bfkg:nevoFood", f"nevo:{r[4]}"),
-                ("bfkg:declaredQuantity", [("bfkg:quantityText", lit(r[7].strip('"'))), ("bfkg:value", amount),
-                                           ("bfkg:unit", "unit:PERCENT"), ("bfkg:quantityKind", "bfkg:NevoRecipeAmount")])]))
+            out.append(
+                (
+                    f"nevo:{code}/i/{i}",
+                    [
+                        ("rdf:type", "bfkg:IngredientOccurrence"),
+                        ("bfkg:position", ox.Literal(i)),
+                        ("bfkg:nevoFood", f"nevo:{r[4]}"),
+                        (
+                            "bfkg:declaredQuantity",
+                            [
+                                ("bfkg:quantityText", lit(r[7].strip('"'))),
+                                ("bfkg:value", amount),
+                                ("bfkg:unit", "unit:PERCENT"),
+                                ("bfkg:quantityKind", "bfkg:NevoRecipeAmount"),
+                            ],
+                        ),
+                    ],
+                )
+            )
         out.append((f"nevo:{code}", po))
 
     # Recipe ingredients that are not foods of this release (removed from NEVO): their code and the names the recipe gives.
     for code in sorted({r[4] for r in recipes} - {f[3] for f in foods}, key=int):
         r = next(r for r in recipes if r[4] == code)
-        out.append((f"nevo:{code}", [
-            ("rdf:type", "bfkg:NevoFood"), ("bfkg:nevoCode", lit(code)), ("rdfs:label", lit(r[5], "nl")),
-            ("rdfs:label", lit(r[6], "en")),
-            ("rdfs:comment", lit(f"A recipe ingredient that is not a food of NEVO-online {RELEASE} (removed).", "en"))]))
+        out.append(
+            (
+                f"nevo:{code}",
+                [
+                    ("rdf:type", "bfkg:NevoFood"),
+                    ("bfkg:nevoCode", lit(code)),
+                    ("rdfs:label", lit(r[5], "nl")),
+                    ("rdfs:label", lit(r[6], "en")),
+                    (
+                        "rdfs:comment",
+                        lit(f"A recipe ingredient that is not a food of NEVO-online {RELEASE} (removed).", "en"),
+                    ),
+                ],
+            )
+        )
 
     for (c, t), iri in sorted(source.items(), key=lambda kv: kv[1]):
         out.append((iri, [("bfkg:nevoSourceCode", lit(c)), ("dcterms:bibliographicCitation", lit(t.strip()))]))
     for s, (nl, en) in sorted(food_groups.items()):
-        out.append((f"nevo:food-group/{s}", [("rdf:type", "skos:Concept"), ("skos:inScheme", "nevo:food-group"),
-                                             ("skos:prefLabel", lit(nl, "nl")), ("skos:prefLabel", lit(en, "en"))]))
-    out.append(("nevo:food-group", [("rdf:type", "skos:ConceptScheme"),
-                                    ("skos:prefLabel", lit(f"NEVO-online {RELEASE} food groups", "en"))]))
+        out.append(
+            (
+                f"nevo:food-group/{s}",
+                [
+                    ("rdf:type", "skos:Concept"),
+                    ("skos:inScheme", "nevo:food-group"),
+                    ("skos:prefLabel", lit(nl, "nl")),
+                    ("skos:prefLabel", lit(en, "en")),
+                ],
+            )
+        )
+    out.append(
+        (
+            "nevo:food-group",
+            [("rdf:type", "skos:ConceptScheme"), ("skos:prefLabel", lit(f"NEVO-online {RELEASE} food groups", "en"))],
+        )
+    )
 
     # The components, as published, one property each: NEVO's names and unit, its groups, the component a group is
     # named after (PROTPL and PROTAN in "Eiwit totaal": a breakdown of PROT), and our mappings to CDNO and ChEBI.
@@ -162,16 +242,26 @@ def nevo_graph():
     for code in sorted(names, key=order.get):
         nl, en, unit = names[code]
         c = components[code]
-        po = [("rdf:type", "owl:ObjectProperty"), ("rdfs:subPropertyOf", "bfkg:nevoValue"), ("skos:notation", lit(code)),
-              ("rdfs:label", lit(nl, "nl")), ("rdfs:label", lit(en, "en")), ("bfkg:nevoUnit", lit(unit))]
+        po = [
+            ("rdf:type", "owl:ObjectProperty"),
+            ("rdfs:subPropertyOf", "bfkg:nevoValue"),
+            ("skos:notation", lit(code)),
+            ("rdfs:label", lit(nl, "nl")),
+            ("rdfs:label", lit(en, "en")),
+            ("bfkg:nevoUnit", lit(unit)),
+        ]
         po += [("bfkg:nevoGroup", f"nevo:component-group/{g}") for g in groups_of[code]]
         po += [("bfkg:nevoBreakdownOf", nvc(b)) for b in breakdown_of[code]]
         po += [(MAPPING[c["match"]], obo(q.replace(":", "_"))) for q in c["quality"].split(";") if q]
         po += [("bfkg:measuredSubstance", obo(c["substance"].replace(":", "_")))] if c["substance"] else []
         out.append((nvc(code), po))
     for g, (nl, en) in group_names.items():
-        out.append((f"nevo:component-group/{g}", [("rdf:type", "bfkg:NevoComponentGroup"),
-                                                  ("rdfs:label", lit(nl, "nl")), ("rdfs:label", lit(en, "en"))]))
+        out.append(
+            (
+                f"nevo:component-group/{g}",
+                [("rdf:type", "bfkg:NevoComponentGroup"), ("rdfs:label", lit(nl, "nl")), ("rdfs:label", lit(en, "en"))],
+            )
+        )
     return out
 
 

@@ -334,6 +334,38 @@ uv run pipeline/run_all.py 297427 510364 --from build --out data/kg_test
 | `ontology/` | Definitions of this project's own classes and properties. |
 | `queries/` | The example SPARQL queries, CSV exports and query runner. |
 
+## Python environment
+
+The scripts require Python 3.10 or newer. To set up the Conda environment with Python 3.12:
+
+```
+mamba create -n branded_foods_kg python=3.12 pip
+conda activate branded_foods_kg
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+For an existing environment, use `mamba install -n branded_foods_kg python=3.12 pip` instead of `mamba create`.
+The equivalent `conda create` and `conda install` commands also work.
+The requirements include vLLM and its PyTorch/GPU dependencies for the LLM stages; running these stages also
+requires compatible GPU hardware and drivers, and access to the configured model. Installation does not download
+the model weights or the source datasets.
+
+The script-level dependency declarations remain available for `uv run`: those commands manage their own script
+environments rather than using the Conda packages. To use the installed Conda dependencies directly, invoke
+individual scripts with `python`; `pipeline/run_all.py` still launches its stages through `uv run`.
+
+## Development checks
+
+The Python scripts are formatted and linted with Ruff, included in `requirements.txt`. In the active environment, run:
+
+```
+ruff check pipeline queries
+ruff format --check pipeline queries
+```
+
+To apply formatting, run `ruff format pipeline queries`. The Ruff configuration is in `ruff.toml`.
+
 ## Sources
 
 - **LEDA:** Westenbrink S, van der Vossen-Wijmenga WP, Toxopeus IB, Milder IEJ, Ocké MC (2021). LEDA, the branded food database in the Netherlands: data challenges and opportunities. *Journal of Food Composition and Analysis*, 104044. https://doi.org/10.1016/j.jfca.2021.104044

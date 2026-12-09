@@ -15,11 +15,21 @@ number for each of the seven nutrients, and is not listed in an --exclude file. 
 rows are drawn at random (pandas, random_state = seed). Writes PDT_ID_PRODUCTNIVEAU and CPV_ID of the drawn rows: the
 product and the version of its label. extract.py then writes the columns the pipeline uses for them.
 """
-import argparse, ast
+
+import argparse
+import ast
+
 import pandas as pd
 
-NUTRIENTS = ["ENERGIEWAARDEINKCAL_KCAL", "VETTOTAAL_G", "VETZURENVERZADIGD_G", "KOOLHYDRATEN_G",
-             "MONOENDISACCHARIDEN_G", "EIWITTOTAAL_G", "ZOUT_G"]
+NUTRIENTS = [
+    "ENERGIEWAARDEINKCAL_KCAL",
+    "VETTOTAAL_G",
+    "VETZURENVERZADIGD_G",
+    "KOOLHYDRATEN_G",
+    "MONOENDISACCHARIDEN_G",
+    "EIWITTOTAAL_G",
+    "ZOUT_G",
+]
 
 
 def column(columns, wanted):
@@ -29,7 +39,10 @@ def column(columns, wanted):
 
 def text(values):
     """Text cells; a cell written as a Python byte literal (b'ma\\xefs') is decoded as cp1252."""
-    decode = lambda v: ast.literal_eval(v).decode("cp1252") if isinstance(v, str) and v[:2] in ("b'", 'b"') else v
+
+    def decode(v):
+        return ast.literal_eval(v).decode("cp1252") if isinstance(v, str) and v[:2] in ("b'", 'b"') else v
+
     return values.map(decode).astype("string")
 
 
@@ -61,8 +74,12 @@ def main():
         keep &= pd.to_numeric(df[column(df.columns, n)], errors="coerce").notna()
     candidates = df.loc[keep].drop_duplicates(subset=[pid])
     drawn = candidates.sample(n=args.n, random_state=args.seed)
-    out = pd.DataFrame({"PDT_ID_PRODUCTNIVEAU": pd.to_numeric(drawn[pid]).astype("int64"),
-                        "CPV_ID": pd.to_numeric(drawn[cpv]).astype("int64")})
+    out = pd.DataFrame(
+        {
+            "PDT_ID_PRODUCTNIVEAU": pd.to_numeric(drawn[pid]).astype("int64"),
+            "CPV_ID": pd.to_numeric(drawn[cpv]).astype("int64"),
+        }
+    )
     out.to_csv(args.out, index=False)
     print(f"{len(candidates):,} candidates; {len(out):,} drawn (seed {args.seed}) -> {args.out}")
 

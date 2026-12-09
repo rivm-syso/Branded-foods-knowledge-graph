@@ -26,28 +26,39 @@ counts as generic ("food" is common in FoodOn and absent from ChEBI). FoodOn's c
 and material cost nothing, so "honey food product" is the plain honey class it names.
 Ties: shorter label, then label, then id, so the order is the same on every run.
 """
-import collections, functools, gzip, math, os, pickle, re
+
+import collections
+import functools
+import gzip
+import math
+import os
+import pickle
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHEBI_RELEASE = os.path.join(ROOT, "data", "source", "ontologies", "chebi_release256_2026-10-06.obo.gz")
 EXCLUDED_LABEL = re.compile(r"\((efsa foodex2|gs1 gpc|us cfr|ec|codex|ccpr|eurofir)\)|obsolete|labelling", re.I)
-FOOD_ADDITIVE = "FOODON_03412972"          # FoodOn's additive classification: its groupings are never a target
+FOOD_ADDITIVE = "FOODON_03412972"  # FoodOn's additive classification: its groupings are never a target
 STOP = {"a", "an", "and", "or", "of", "the", "in", "on", "with", "from", "for", "to", "by", "at", "as"}
-NAMING = {"food", "product", "materi"}      # FoodOn's class-naming words ("honey food product"): no penalty (stemmed)
-FOOD_PRODUCT = {"food", "product"}          # a label that is the query plus these words counts as an exact label
-STEM_SPELLING = {"yoghurt": "yogurt", "aluminium": "aluminum", "chilli": "chili", "caesium": "cesium"}   # after stemming
+NAMING = {"food", "product", "materi"}  # FoodOn's class-naming words ("honey food product"): no penalty (stemmed)
+FOOD_PRODUCT = {"food", "product"}  # a label that is the query plus these words counts as an exact label
+STEM_SPELLING = {"yoghurt": "yogurt", "aluminium": "aluminum", "chilli": "chili", "caesium": "cesium"}  # after stemming
 
 
 # ---------------------------------------------------------------- the classes
+
 
 def load_chebi():
     """3-star ChEBI classes: id -> label, synonyms, definition, comment, superclasses (in the form of FoodOn's index)."""
     out, term = {}, None
     for line in gzip.open(CHEBI_RELEASE, "rt", encoding="utf-8"):
         if line.startswith("["):
-            term = ({"label": None, "syn": [], "def": "", "comment": "", "sup": set(), "dep": False, "star": False}
-                    if line.startswith("[Term]") else None)
+            term = (
+                {"label": None, "syn": [], "def": "", "comment": "", "sup": set(), "dep": False, "star": False}
+                if line.startswith("[Term]")
+                else None
+            )
         elif term is not None and line.startswith("id: "):
             out[line[4:].strip().replace(":", "_")] = term
         elif term is not None and line.startswith("name: "):
@@ -68,8 +79,8 @@ def load_chebi():
 
 
 INDEX = pickle.load(open(os.path.join(ROOT, ".cache", "foodon_index.pkl"), "rb"))
-for i, d in load_chebi().items():             # substances are typed with ChEBI, so all of 3-star ChEBI
-    if i in INDEX:                                          # FoodOn's ChEBI import has no ChEBI synonyms
+for i, d in load_chebi().items():  # substances are typed with ChEBI, so all of 3-star ChEBI
+    if i in INDEX:  # FoodOn's ChEBI import has no ChEBI synonyms
         INDEX[i]["syn"] = INDEX[i]["syn"] + d["syn"]
         INDEX[i]["def"] = INDEX[i]["def"] or d["def"]
         INDEX[i]["comment"] = INDEX[i]["comment"] or d["comment"]
@@ -84,7 +95,8 @@ def ancestors(i):
         while todo:
             for s in INDEX.get(todo.pop(), {}).get("sup", ()):
                 if s not in seen:
-                    seen.add(s); todo.append(s)
+                    seen.add(s)
+                    todo.append(s)
         _anc[i] = seen
     return _anc[i]
 
@@ -94,7 +106,9 @@ def label(i):
 
 
 HAS_SUBCLASS = {p for d in INDEX.values() for p in d["sup"]}
-ADDITIVE_GROUPING = {FOOD_ADDITIVE} | {i for i in HAS_SUBCLASS if i.startswith("FOODON_") and FOOD_ADDITIVE in ancestors(i)}
+ADDITIVE_GROUPING = {FOOD_ADDITIVE} | {
+    i for i in HAS_SUBCLASS if i.startswith("FOODON_") and FOOD_ADDITIVE in ancestors(i)
+}
 
 
 def findable(i):
@@ -104,13 +118,14 @@ def findable(i):
 
 # ---------------------------------------------------------------- normalised words
 
+
 def american(w):
-    w = re.sub(r"our(s|ed|ing|ings|y)?$", r"or\1", w)      # flavour(ing), colour(ed), savoury
-    w = re.sub(r"^sulph", "sulf", w)                       # sulphite
-    w = re.sub(r"ys(e|ed|es|ing)$", r"yz\1", w)            # hydrolysed
+    w = re.sub(r"our(s|ed|ing|ings|y)?$", r"or\1", w)  # flavour(ing), colour(ed), savoury
+    w = re.sub(r"^sulph", "sulf", w)  # sulphite
+    w = re.sub(r"ys(e|ed|es|ing)$", r"yz\1", w)  # hydrolysed
     if len(w) > 5:
-        w = re.sub(r"is(e|ed|es|er|ing|ation|ations)$", r"iz\1", w)   # caramelised, stabiliser
-    return re.sub(r"([^aeiou])re$", r"\1er", w) if len(w) > 4 else w   # fibre, litre
+        w = re.sub(r"is(e|ed|es|er|ing|ation|ations)$", r"iz\1", w)  # caramelised, stabiliser
+    return re.sub(r"([^aeiou])re$", r"\1er", w) if len(w) > 4 else w  # fibre, litre
 
 
 def _consonant(w, i):
@@ -132,28 +147,71 @@ def _double(w):
 
 
 def _cvc(w):
-    return (len(w) > 2 and _consonant(w, len(w) - 3) and not _consonant(w, len(w) - 2) and _consonant(w, len(w) - 1)
-            and w[-1] not in "wxy")
+    return (
+        len(w) > 2
+        and _consonant(w, len(w) - 3)
+        and not _consonant(w, len(w) - 2)
+        and _consonant(w, len(w) - 1)
+        and w[-1] not in "wxy"
+    )
 
 
-STEP2 = [("ational", "ate"), ("tional", "tion"), ("enci", "ence"), ("anci", "ance"), ("izer", "ize"), ("bli", "ble"),
-         ("alli", "al"), ("entli", "ent"), ("eli", "e"), ("ousli", "ous"), ("ization", "ize"), ("ation", "ate"),
-         ("ator", "ate"), ("alism", "al"), ("iveness", "ive"), ("fulness", "ful"), ("ousness", "ous"), ("aliti", "al"),
-         ("iviti", "ive"), ("biliti", "ble"), ("logi", "log")]
+STEP2 = [
+    ("ational", "ate"),
+    ("tional", "tion"),
+    ("enci", "ence"),
+    ("anci", "ance"),
+    ("izer", "ize"),
+    ("bli", "ble"),
+    ("alli", "al"),
+    ("entli", "ent"),
+    ("eli", "e"),
+    ("ousli", "ous"),
+    ("ization", "ize"),
+    ("ation", "ate"),
+    ("ator", "ate"),
+    ("alism", "al"),
+    ("iveness", "ive"),
+    ("fulness", "ful"),
+    ("ousness", "ous"),
+    ("aliti", "al"),
+    ("iviti", "ive"),
+    ("biliti", "ble"),
+    ("logi", "log"),
+]
 STEP3 = [("icate", "ic"), ("ative", ""), ("alize", "al"), ("iciti", "ic"), ("ical", "ic"), ("ful", ""), ("ness", "")]
-STEP4 = ["al", "ance", "ence", "er", "ic", "able", "ible", "ant", "ement", "ment", "ent", "ion", "ou", "ism", "ate",
-         "iti", "ous", "ive", "ize"]
+STEP4 = [
+    "al",
+    "ance",
+    "ence",
+    "er",
+    "ic",
+    "able",
+    "ible",
+    "ant",
+    "ement",
+    "ment",
+    "ent",
+    "ion",
+    "ou",
+    "ism",
+    "ate",
+    "iti",
+    "ous",
+    "ive",
+    "ize",
+]
 
 
 def porter(w):
     """The Porter stemmer (Porter 1980, with the usual bli/logi revision): fermented, fermentation -> ferment."""
     if len(w) <= 2:
         return w
-    if w.endswith("sses") or w.endswith("ies"):                                   # step 1a
+    if w.endswith("sses") or w.endswith("ies"):  # step 1a
         w = w[:-2]
     elif w.endswith("s") and not w.endswith("ss"):
         w = w[:-1]
-    cut = False                                                                   # step 1b
+    cut = False  # step 1b
     if w.endswith("eed"):
         w = w[:-1] if _measure(w[:-3]) > 0 else w
     elif w.endswith("ed") and _has_vowel(w[:-2]):
@@ -167,21 +225,21 @@ def porter(w):
             w = w[:-1]
         elif _measure(w) == 1 and _cvc(w):
             w += "e"
-    if w.endswith("y") and _has_vowel(w[:-1]):                                    # step 1c
+    if w.endswith("y") and _has_vowel(w[:-1]):  # step 1c
         w = w[:-1] + "i"
-    for rules in (STEP2, STEP3):                                                  # steps 2 and 3
+    for rules in (STEP2, STEP3):  # steps 2 and 3
         for suffix, replacement in rules:
             if w.endswith(suffix):
-                if _measure(w[:-len(suffix)]) > 0:
-                    w = w[:-len(suffix)] + replacement
+                if _measure(w[: -len(suffix)]) > 0:
+                    w = w[: -len(suffix)] + replacement
                 break
-    for suffix in STEP4:                                                          # step 4
+    for suffix in STEP4:  # step 4
         if w.endswith(suffix):
-            stem = w[:-len(suffix)]
+            stem = w[: -len(suffix)]
             if _measure(stem) > 1 and (suffix != "ion" or stem.endswith(("s", "t"))):
                 w = stem
             break
-    if w.endswith("e"):                                                           # step 5
+    if w.endswith("e"):  # step 5
         m = _measure(w[:-1])
         if m > 1 or (m == 1 and not _cvc(w[:-1])):
             w = w[:-1]
@@ -200,14 +258,14 @@ def raw_words(name):
     return [w for w in re.findall(r"[a-z0-9]+", re.sub(r"\s*\(sensu food\)", "", name.lower())) if w not in STOP]
 
 
-SPLIT = {}                                    # a compound FoodOn also writes as two words -> the two words
+SPLIT = {}  # a compound FoodOn also writes as two words -> the two words
 for i, d in INDEX.items():
     if i.startswith("FOODON_") and findable(i):
         for n in [d["label"]] + d["syn"]:
             ws = raw_words(n)
             for a, b in zip(ws, ws[1:]):
                 if len(a) > 2 and len(b) > 2 and a.isalpha() and b.isalpha():
-                    SPLIT.setdefault(stem(a + b), (stem(a), stem(b)))     # cornflakes -> corn flake, lowfat -> low fat
+                    SPLIT.setdefault(stem(a + b), (stem(a), stem(b)))  # cornflakes -> corn flake, lowfat -> low fat
 
 
 def tokens(name):
@@ -218,8 +276,8 @@ def tokens(name):
     return out
 
 
-NAMES = collections.defaultdict(list)         # class -> [(is synonym, normalised words)]
-POSTINGS = collections.defaultdict(set)       # word -> classes with the word in a label or synonym
+NAMES = collections.defaultdict(list)  # class -> [(is synonym, normalised words)]
+POSTINGS = collections.defaultdict(set)  # word -> classes with the word in a label or synonym
 for i in INDEX:
     if findable(i):
         for syn, n in [(False, INDEX[i]["label"])] + [(True, s) for s in INDEX[i]["syn"]]:
@@ -228,6 +286,8 @@ for i in INDEX:
                 NAMES[i].append((syn, t))
                 for w in t:
                     POSTINGS[w].add(i)
+
+
 def _idf(group):
     """IDF within one vocabulary: ChEBI, or FoodOn with its other imports."""
     members = [i for i in NAMES if i.startswith("CHEBI_") == group]
@@ -236,10 +296,11 @@ def _idf(group):
 
 
 _foodon, _chebi = _idf(False), _idf(True)
-IDF = {w: min(_foodon(w), _chebi(w)) for w in POSTINGS}   # generic in either vocabulary: food (FoodOn), acid (ChEBI)
+IDF = {w: min(_foodon(w), _chebi(w)) for w in POSTINGS}  # generic in either vocabulary: food (FoodOn), acid (ChEBI)
 
 
 # ---------------------------------------------------------------- search
+
 
 @functools.cache
 def search(query, n=100):
@@ -256,7 +317,7 @@ def search(query, n=100):
         for w in q:
             for i in POSTINGS.get(w, ()):
                 share[i] += IDF[w]
-        pool |= set(sorted(share, key=lambda i: (-share[i], i))[:10 * n])
+        pool |= set(sorted(share, key=lambda i: (-share[i], i))[: 10 * n])
     best = {}
     for i in pool:
         for syn, t in NAMES[i]:
@@ -266,11 +327,15 @@ def search(query, n=100):
                 continue
             penalty = round(sum(IDF[w] for w in words - q - NAMING), 3)
             if words == q or (not syn and hit == q and words - q <= FOOD_PRODUCT):
-                key = (0 + syn, 0.0, 0.0)              # "garlic food product" is the plain garlic class: an exact label
+                key = (0 + syn, 0.0, 0.0)  # "garlic food product" is the plain garlic class: an exact label
             elif hit == q:
                 key = (2 + syn, 0.0, penalty)
             else:
-                key = (4, -round(sum(IDF.get(w, 0) for w in hit) / (sum(IDF.get(w, 0) for w in q | words) or 1), 3), 0.0)
+                key = (
+                    4,
+                    -round(sum(IDF.get(w, 0) for w in hit) / (sum(IDF.get(w, 0) for w in q | words) or 1), 3),
+                    0.0,
+                )
             best[i] = min(best.get(i, key), key)
     ranked = sorted(best, key=lambda i: (best[i], len(INDEX[i]["label"]), INDEX[i]["label"], i))
     return tuple(ranked[:n])

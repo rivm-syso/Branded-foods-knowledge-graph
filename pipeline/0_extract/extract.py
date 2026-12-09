@@ -17,14 +17,30 @@ Writes data/source/leda.csv, one row per product:
   CPV_BEREID_ONBEREID                       the state they are for: OBR unprepared, BER prepared, ONB unknown
 No other LEDA data enters the pipeline.
 """
-import ast, csv, os, sys
+
+import ast
+import csv
+import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "data", "source", "leda.csv")
-COLUMNS = ["PDT_ID_PRODUCTNIVEAU", "CPV_ID", "PRODNAAM_DERIVED", "INGREDIENTTEKST_TRIMMED",
-           "ENERGIEWAARDEINKCAL_KCAL", "VETTOTAAL_G", "VETZURENVERZADIGD_G", "KOOLHYDRATEN_G", "MONOENDISACCHARIDEN_G",
-           "EIWITTOTAAL_G", "ZOUT_G", "VOEDINGSWAARDE_PER", "CPV_BEREID_ONBEREID"]
-csv.field_size_limit(10 ** 9)
+COLUMNS = [
+    "PDT_ID_PRODUCTNIVEAU",
+    "CPV_ID",
+    "PRODNAAM_DERIVED",
+    "INGREDIENTTEKST_TRIMMED",
+    "ENERGIEWAARDEINKCAL_KCAL",
+    "VETTOTAAL_G",
+    "VETZURENVERZADIGD_G",
+    "KOOLHYDRATEN_G",
+    "MONOENDISACCHARIDEN_G",
+    "EIWITTOTAAL_G",
+    "ZOUT_G",
+    "VOEDINGSWAARDE_PER",
+    "CPV_BEREID_ONBEREID",
+]
+csv.field_size_limit(10**9)
 
 
 def cell(v):

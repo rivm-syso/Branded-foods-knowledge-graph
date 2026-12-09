@@ -25,7 +25,12 @@ Reads data/interpreted/faceted.jsonl and matched.json; writes data/curated/facet
    or a type equal to "from" is replaced by "to" (UBERON milk -> cow milk, ChEBI fragrance -> food flavoring material).
 Rows of other kinds are not changed.
 """
-import collections, csv, json, os, re
+
+import collections
+import csv
+import json
+import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TABLES = os.path.join(ROOT, "corrections")
@@ -38,6 +43,7 @@ def table(name):
 
 # ---------------------------------------------------------------- 1. folded members
 
+
 def restore_folded(faceted_lines, matched):
     """Add the table's rows to the faceted records (in path order) and their decisions to the matched rows."""
     todo = collections.defaultdict(list)
@@ -47,16 +53,31 @@ def restore_folded(faceted_lines, matched):
     for line in faceted_lines:
         rec = json.loads(line)
         have = {i["path"] for i in rec["ingredients"]}
-        new = [r for r in todo.get(rec["product_id"], []) if r["path"] not in have and r["path"].rsplit(".", 1)[0] in have]
+        new = [
+            r for r in todo.get(rec["product_id"], []) if r["path"] not in have and r["path"].rsplit(".", 1)[0] in have
+        ]
         if new:
             for r in new:
-                facets = {"code": [{"nl": c, "en": c} for c in r["code"].split("/")]} if r["code"] else \
-                         {"kind": [{"nl": r["text"], "en": r["name_en"]}]}
-                rec["ingredients"].append({"path": r["path"], "text": r["text"], "declared_percent": r["declared_percent"] or None,
-                                           "name": {"nl": r["text"], "en": r["code"] or r["name_en"]}, "facets": facets})
+                facets = (
+                    {"code": [{"nl": c, "en": c} for c in r["code"].split("/")]}
+                    if r["code"]
+                    else {"kind": [{"nl": r["text"], "en": r["name_en"]}]}
+                )
+                rec["ingredients"].append(
+                    {
+                        "path": r["path"],
+                        "text": r["text"],
+                        "declared_percent": r["declared_percent"] or None,
+                        "name": {"nl": r["text"], "en": r["code"] or r["name_en"]},
+                        "facets": facets,
+                    }
+                )
                 key = {"product_id": r["product_id"], "path": r["path"], "text": r["text"]}
-                matched.append(key | {"kind": "additive"} if r["code"] else
-                               key | {"kind": "food", "name": r["name_en"], "type": r["class"], "facets": {}})
+                matched.append(
+                    key | {"kind": "additive"}
+                    if r["code"]
+                    else key | {"kind": "food", "name": r["name_en"], "type": r["class"], "facets": {}}
+                )
             rec["ingredients"].sort(key=lambda i: [int(x) for x in i["path"].split(".")] if i["path"] else [])
             line = json.dumps(rec, ensure_ascii=False) + "\n"
         out.append(line)
@@ -65,11 +86,15 @@ def restore_folded(faceted_lines, matched):
 
 # ---------------------------------------------------------------- 2. concepts
 
+
 def load():
     concepts = {}
     for r in table("reviewed_ingredient_meanings.csv"):
-        definition = {"type": r["type"] or None, "broader": r["broader"] or None,
-                      "label": {"en": r["label_en"], "nl": r["label_nl"]}}
+        definition = {
+            "type": r["type"] or None,
+            "broader": r["broader"] or None,
+            "label": {"en": r["label_en"], "nl": r["label_nl"]},
+        }
         concept = concepts.setdefault(r["meaning_id"], definition | {"facets": {}})
         if any(concept[k] != v for k, v in definition.items()):
             raise ValueError(f"Inconsistent definition for meaning {r['meaning_id']!r}")
@@ -79,8 +104,14 @@ def load():
             concept["facets"].setdefault(r["facet"], []).append([r["class"] or None, r["match"], r["term"]])
         elif any(r[k] for k in ("term", "class", "match")):
             raise ValueError(f"Characteristic without a facet for meaning {r['meaning_id']!r}")
-    rows = {(r["product_id"], r["path"]): (r["input_text_nl"], r["meaning_id"]) for r in table("ingredient_meanings_by_product_and_position.csv")}
-    texts = {(r["input_text_nl"], r["input_parent_text_nl"]): r["meaning_id"] for r in table("ingredient_meanings_by_dutch_text_and_parent.csv")}
+    rows = {
+        (r["product_id"], r["path"]): (r["input_text_nl"], r["meaning_id"])
+        for r in table("ingredient_meanings_by_product_and_position.csv")
+    }
+    texts = {
+        (r["input_text_nl"], r["input_parent_text_nl"]): r["meaning_id"]
+        for r in table("ingredient_meanings_by_dutch_text_and_parent.csv")
+    }
     names = {r["input_name_en"]: r["meaning_id"] for r in table("ingredient_meanings_by_english_name.csv")}
     return concepts, rows, texts, names
 
@@ -111,9 +142,11 @@ def parents(rows):
 def decide(r, parent, rows, texts, names, used):
     """(concept, how) for a food row: by its row key, else its text, else its name; or None."""
     key, text, name = (r["product_id"], r["path"]), norm(r["text"]), r["name"].lower()
-    found = ([("row", key, rows[key][1])] if key in rows and rows[key][0] == r["text"] else []) + \
-            [("text", k, texts[k]) for k in ((text, parent), (text, "*")) if k in texts] + \
-            ([("name", name, names[name])] if name in names else [])
+    found = (
+        ([("row", key, rows[key][1])] if key in rows and rows[key][0] == r["text"] else [])
+        + [("text", k, texts[k]) for k in ((text, parent), (text, "*")) if k in texts]
+        + ([("name", name, names[name])] if name in names else [])
+    )
     if not found:
         return None
     how, k, concept = found[0]
@@ -122,6 +155,7 @@ def decide(r, parent, rows, texts, names, used):
 
 
 # ---------------------------------------------------------------- 3. values
+
 
 def canonical(r, vmap):
     """The value map, on a row no concept decides: its facet values, broader class and type."""
@@ -140,7 +174,7 @@ def main():
     faceted = restore_folded(faceted, rows)
 
     concepts, by_row, texts, names = load()
-    vmap = collections.defaultdict(dict)                # where (a facet, "broader", "type") -> {from: (to, term)}
+    vmap = collections.defaultdict(dict)  # where (a facet, "broader", "type") -> {from: (to, term)}
     for r in table("ontology_class_replacements_for_remaining_ingredients.csv"):
         for w in r["where"].split("|"):
             vmap[w][r["from"]] = (r["to"], r["term"])
