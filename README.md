@@ -1,10 +1,4 @@
-The paper and resource based on this repository have been submitted to the Resource Track of ESWC2027. The code and resource will likely change following peer-review.
-
-Notes:
-- the Readme can be shortened once the paper is written, and refer to the paper for more detail on implementation
-- todos: zenodo, w3id and github set to public
-- citation file 
-
+The paper and resource based on this repository have been submitted to the Resource Track of ESWC2027. The code and resource will likely change following peer-review. It should be treated as provisional until this disclaimer is removed.
 
 # BrandedFoodsKG
 
@@ -21,7 +15,7 @@ BrandedFoodsKG contains the ingredients and label nutrition information of a sam
 
 ## Get the data
 
-The data can be downloaded from [Zenodo](example.com)
+The data can be downloaded from [Zenodo](example.com) link not yet active
 
 | File | Contains |
 |---|---|
@@ -361,9 +355,4 @@ Gemma 4 31B is used to parse and interpret ingredient declarations in stages 0 a
 
 The coding agent used is an internal deployment of GPT 6.1 Sol/Luna in OpenCode v2.4.4. 
 
-## Before publication
 
-- Add author information and the dataset citation once finalised.
-- Complete internal review and manual evaluation.
-- Register the w3id address.
-- Create the Zenodo record and add its download link here.
