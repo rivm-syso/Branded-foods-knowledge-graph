@@ -1,5 +1,5 @@
-# BrandedFoodsKG vocabulary: the classes and properties of our own (prefix bfkg:).
-# Generated graphs embed this file as the named graph bfgraph:vocabulary (pipeline/4_build/lookups.py).
+# BrandedFoodsKG vocabulary: the classes and properties of the KG (prefix bfkg:).
+# Generated graphs embed this file as the named graph bfgraph:vocabulary.
 
 @prefix bfkg:    <https://w3id.org/brandedfoodskg/vocab#> .
 @prefix bfgraph: <https://w3id.org/brandedfoodskg/graph/> .
